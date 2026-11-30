@@ -1,8 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "categories": {
-    "correctness": "off"
-  },
+  "categories": { "correctness": "off" },
   "ignorePatterns": ["packages/sail-headless-agent/**", "packages/sail-v2-web/**"],
   "overrides": [
     {
