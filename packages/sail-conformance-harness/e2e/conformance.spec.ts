@@ -4,7 +4,8 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import {
-  formatFailureReport,
+  checkRun,
+  loadExpectedTests,
   resolveConformanceFdc3Version,
   summariseResult,
 } from "./conformance-result"
@@ -176,10 +177,7 @@ test(`FDC3 ${fdc3Version} conformance on ${hostId}`, async ({ page }) => {
       // Best-effort: a broken mocha tree means the list never rendered.
     })
 
-  expect(outcome.status, outcome.error ?? "run did not complete").toBe("complete")
-
   console.log(`${hostId} FDC3 ${fdc3Version}: ${summariseResult(outcome)}`)
 
-  expect(outcome.failures ?? 0, formatFailureReport(outcome)).toBe(0)
-  expect(formatFailureReport(outcome)).toBe("")
+  expect(checkRun(outcome, loadExpectedTests(fdc3Version)).join("\n")).toBe("")
 })
