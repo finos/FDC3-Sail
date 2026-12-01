@@ -14,6 +14,8 @@ export default defineConfig({
         // Cucumber/c8 covers this package; CI merges that LCOV into coverage/lcov.info
         // via scripts/merge-coverage.mjs (Vitest can't execute Cucumber).
         "packages/sail-headless-agent/**",
+        // Turned off on this branch; still in-tree for salvage, but not product coverage.
+        "packages/sail-v2-web/**",
       ],
       reporter: ["text-summary", "lcov"],
       // Floor for the Vitest-visible tree only. Cucumber coverage is merged afterward
