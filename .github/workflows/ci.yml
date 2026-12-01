@@ -81,15 +81,18 @@ jobs:
       - name: Test (Vitest, with coverage)
         run: npm test -- --run --coverage
 
+      - name: Test (Cucumber)
+        run: npm run test -w @finos/sail-headless-agent
+
+      - name: Merge Vitest + Cucumber coverage
+        run: node scripts/merge-coverage.mjs
+
       - name: Save coverage report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage
           path: coverage/lcov.info
           retention-days: 1
-
-      - name: Test (Cucumber)
-        run: npm run test -w @finos/sail-headless-agent
 
   # Separate job so the OIDC token (id-token: write) is never available to the
   # `ci` job, which installs and runs third-party npm code.

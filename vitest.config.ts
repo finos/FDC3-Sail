@@ -11,21 +11,25 @@ export default defineConfig({
         "**/*.test.{ts,tsx}",
         "**/__tests__/**",
         "**/*.d.ts",
-        // Tested by Cucumber, which this Vitest report can't see.
+        // Cucumber/c8 covers this package; CI merges that LCOV into coverage/lcov.info
+        // via scripts/merge-coverage.mjs (Vitest can't execute Cucumber).
         "packages/sail-headless-agent/**",
-        // A test suite itself, not product code.
-        "packages/sail-conformance-harness/**",
       ],
       reporter: ["text-summary", "lcov"],
-      // Floor at today's overall coverage so it can't drop. Raise it as coverage grows.
+      // Floor for the Vitest-visible tree only. Cucumber coverage is merged afterward
+      // for Codecov. Raise these as Vitest coverage grows.
       // New code is held to 80% separately by the Codecov patch check (codecov.yml).
       thresholds: { statements: 15, branches: 12, functions: 13, lines: 14 },
     },
     projects: [
       "packages/sail-env/vitest.config.ts",
+      "packages/sail-browser-agent/vitest.config.ts",
       "packages/sail-platform/vitest.config.ts",
+      "packages/sail-platform-browser/vitest.config.ts",
+      "packages/sail-extension/vitest.config.ts",
       "packages/sail-finance/vitest.config.ts",
       "packages/sail-one/vitest.config.ts",
+      "packages/sail-conformance-harness/vitest.config.ts",
     ],
   },
 })
