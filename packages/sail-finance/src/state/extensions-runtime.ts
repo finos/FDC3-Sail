@@ -25,6 +25,11 @@ import { createSailFinanceExtensionStorage } from "./extension-storage"
 
 const UI_CONTRIBUTION_POINTS = [SAIL_UI_CONFIG, SAIL_UI_HIDDEN, SAIL_UI_APP_BAR] as const
 
+/** Host Vite `BASE_URL` — keeps docs subdirectory deploys (`/sail-finance/`) working. */
+function hostExtensionManifestUrls() {
+  return loadActiveExtensionManifestUrls({ basePath: import.meta.env.BASE_URL })
+}
+
 type PlatformCaps = {
   sessions: ReturnType<typeof createSessionService>
   bus: ReturnType<typeof createSailPlatformBus>
@@ -57,7 +62,7 @@ export async function loadExtensionUIs(): Promise<SailExtensionUI[]> {
     return uis
   }
   const loaded: SailExtensionUI[] = []
-  const manifestUrls = await loadActiveExtensionManifestUrls()
+  const manifestUrls = await hostExtensionManifestUrls()
   for (const manifestUrl of manifestUrls) {
     try {
       const manifest = (await fetch(manifestUrl).then(r => r.json())) as SailExtensionManifest
@@ -96,7 +101,7 @@ export async function loadRegistry(): Promise<SailExtensionRegistry> {
     createStorage: createSailFinanceExtensionStorage,
   })
   try {
-    await registry.load(await loadActiveExtensionManifestUrls())
+    await registry.load(await hostExtensionManifestUrls())
   } catch (error) {
     console.warn("[Sail Finance] Extension load failed", error)
   }

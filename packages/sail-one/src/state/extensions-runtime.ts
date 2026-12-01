@@ -27,6 +27,11 @@ export type LoadedSailExtensionUI = SailExtensionUI & { coreId: string }
 
 const UI_CONTRIBUTION_POINTS = [SAIL_UI_CONFIG, SAIL_UI_HIDDEN, SAIL_UI_APP_BAR] as const
 
+/** Host Vite `BASE_URL` — keeps docs subdirectory deploys (`/sail-one/`) working. */
+function hostExtensionManifestUrls() {
+  return loadActiveExtensionManifestUrls({ basePath: import.meta.env.BASE_URL })
+}
+
 let platformCaps: ReturnType<typeof ensurePlatformCaps> | null = null
 let platformRegistry: SailExtensionRegistry | null = null
 let uis: LoadedSailExtensionUI[] | null = null
@@ -83,7 +88,7 @@ export async function loadExtensionCores(): Promise<SailExtensionRegistry> {
       platformExports: platformExportsFromCaps(caps),
       createStorage: createSailOneExtensionStorage,
     })
-    await platformRegistry.load(await loadActiveExtensionManifestUrls())
+    await platformRegistry.load(await hostExtensionManifestUrls())
   }
   return platformRegistry
 }
@@ -102,7 +107,7 @@ export async function loadExtensionUIs(): Promise<LoadedSailExtensionUI[]> {
     return uis
   }
 
-  const manifestUrls = await loadActiveExtensionManifestUrls()
+  const manifestUrls = await hostExtensionManifestUrls()
   const loaded: LoadedSailExtensionUI[] = []
   for (const manifestUrl of manifestUrls) {
     try {

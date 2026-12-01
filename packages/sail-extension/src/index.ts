@@ -34,6 +34,8 @@ export {
   type StoredExtension,
 } from "./stored-extension"
 export {
+  extensionsJsonPublicPath,
   loadActiveExtensionManifestUrls,
+  resolveHostBasePath,
   type LoadActiveExtensionManifestUrlsOptions,
 } from "./load-host-extensions"

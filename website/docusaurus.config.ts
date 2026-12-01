@@ -69,6 +69,17 @@ const config: Config = {
           label: "Documentation",
         },
         {
+          // pathname:// = static asset (exempt from SPA broken-link checks)
+          href: "pathname:///sail-finance/index.html",
+          label: "Sail Finance",
+          position: "left",
+        },
+        {
+          href: "pathname:///sail-one/index.html",
+          label: "Sail One",
+          position: "left",
+        },
+        {
           href: "https://github.com/finos/FDC3-Sail",
           label: "GitHub",
           position: "right",
@@ -88,6 +99,19 @@ const config: Config = {
             {
               label: "Architecture",
               to: "/docs/architecture/overview",
+            },
+          ],
+        },
+        {
+          title: "Try Sail",
+          items: [
+            {
+              label: "Sail Finance",
+              href: "pathname:///sail-finance/index.html",
+            },
+            {
+              label: "Sail One",
+              href: "pathname:///sail-one/index.html",
             },
           ],
         },

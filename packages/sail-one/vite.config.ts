@@ -8,11 +8,21 @@ import { createExtensionsJsonVitePlugin } from "@finos/sail-extension-server"
 
 const packageRoot = path.dirname(fileURLToPath(import.meta.url))
 const extensionsDir = path.resolve(packageRoot, "../../extensions")
+/** Docs/site subdirectory deploy (e.g. `/sail-one/`); default `/` for local/dev. */
+const publicBase = process.env.SAIL_PUBLIC_BASE || "/"
+const outDir = process.env.SAIL_OUT_DIR || "dist"
+const extensionsPublicBase = `${publicBase.replace(/\/$/, "")}/extensions`
 
-const mainHtmlPath = "/html/index.html"
+const mainHtmlPath = `${publicBase.replace(/\/$/, "")}/html/index.html`
 
 /** Vite only auto-serves index.html from the project root; our MPA entry lives under html/. */
 function sailOneRootEntry(): Plugin {
+  const basePrefix = publicBase.replace(/\/$/, "")
+  const rootPathnames = new Set([
+    "/",
+    "/index.html",
+    ...(basePrefix ? [basePrefix, `${basePrefix}/`, `${basePrefix}/index.html`] : []),
+  ])
   const rewriteRoot = (url: string | undefined) => {
     if (!url) {
       return url
@@ -24,7 +34,7 @@ function sailOneRootEntry(): Plugin {
     if (q >= 0) end = Math.min(end, q)
     if (h >= 0) end = Math.min(end, h)
     const pathname = url.slice(0, end)
-    if (pathname === "/" || pathname === "/index.html") {
+    if (rootPathnames.has(pathname)) {
       return `${mainHtmlPath}${url.slice(end)}`
     }
     return url
@@ -48,15 +58,29 @@ function sailOneRootEntry(): Plugin {
 }
 
 export default defineConfig({
+  base: publicBase,
   plugins: lazyPlugins(() => [
     react(),
     sailOneRootEntry(),
-    createExtensionsJsonVitePlugin({ root: packageRoot, extensionsDir }),
+    createExtensionsJsonVitePlugin({
+      root: packageRoot,
+      extensionsDir,
+      publicBasePath: extensionsPublicBase,
+    }),
   ]),
   resolve: {
     dedupe: ["react", "react-dom"],
     alias: {
       "@": path.resolve(packageRoot, "./src"),
+      // Prefer workspace TS sources so host builds don't stick to a stale `dist/`.
+      "@finos/sail-extension/ui": path.resolve(
+        packageRoot,
+        "../../packages/sail-extension/src/ui.ts",
+      ),
+      "@finos/sail-extension": path.resolve(
+        packageRoot,
+        "../../packages/sail-extension/src/index.ts",
+      ),
       // CJS dist is unusable over /@fs from extension modules; compile the TS source as ESM.
       "@finos/sail-headless-agent": path.resolve(
         packageRoot,
@@ -90,6 +114,7 @@ export default defineConfig({
     port: 8090,
   },
   build: {
+    outDir,
     cssMinify: false,
     sourcemap: true,
     rollupOptions: {

@@ -97,7 +97,16 @@ function attachExtensionsMiddleware(
       const url = req.url ?? ""
       const pathname = url.split("?")[0] ?? ""
 
-      if (pathname === `/${EXTENSIONS_JSON_FILENAME}`) {
+      // Root `/extensions.json` (default Vite base) or under a docs subdirectory
+      // base such as `/sail-finance/extensions.json`.
+      const extensionsJsonPaths = new Set([
+        `/${EXTENSIONS_JSON_FILENAME}`,
+        `${publicBasePath.replace(/\/extensions\/?$/, "")}/${EXTENSIONS_JSON_FILENAME}`.replace(
+          /\/{2,}/g,
+          "/",
+        ),
+      ])
+      if (extensionsJsonPaths.has(pathname)) {
         if (req.method === "GET" || req.method === "HEAD") {
           try {
             const list = readExtensionsJson(jsonPath)

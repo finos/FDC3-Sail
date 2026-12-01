@@ -7,19 +7,37 @@ import { createExtensionsJsonVitePlugin } from "@finos/sail-extension-server"
 
 const packageRoot = path.dirname(fileURLToPath(import.meta.url))
 const extensionsDir = path.resolve(packageRoot, "../../extensions")
+/** Docs/site subdirectory deploy (e.g. `/sail-finance/`); default `/` for local/dev. */
+const publicBase = process.env.SAIL_PUBLIC_BASE || "/"
+const outDir = process.env.SAIL_OUT_DIR || "dist"
+const extensionsPublicBase = `${publicBase.replace(/\/$/, "")}/extensions`
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  base: publicBase,
   plugins: lazyPlugins(() => [
     react(),
     tailwindcss(),
-    createExtensionsJsonVitePlugin({ root: packageRoot, extensionsDir }),
+    createExtensionsJsonVitePlugin({
+      root: packageRoot,
+      extensionsDir,
+      publicBasePath: extensionsPublicBase,
+    }),
   ]),
   resolve: {
     dedupe: ["react", "react-dom"],
     extensions: [".tsx", ".ts", ".jsx", ".js", ".json"],
     alias: {
       "@": path.resolve(packageRoot, "./src"),
+      // Prefer workspace TS sources so host builds don't stick to a stale `dist/`.
+      "@finos/sail-extension/ui": path.resolve(
+        packageRoot,
+        "../../packages/sail-extension/src/ui.ts",
+      ),
+      "@finos/sail-extension": path.resolve(
+        packageRoot,
+        "../../packages/sail-extension/src/index.ts",
+      ),
       // CJS dist is unusable over /@fs from extension modules; compile the TS source as ESM.
       "@finos/sail-headless-agent": path.resolve(
         packageRoot,
@@ -38,7 +56,7 @@ export default defineConfig({
     ],
   },
   build: {
-    outDir: "dist",
+    outDir,
     sourcemap: true,
     rollupOptions: {
       external: id => {
