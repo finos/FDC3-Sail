@@ -44,7 +44,9 @@
     "tinypool": "2.2.0",
     "vite": "npm:@voidzero-dev/vite-plus-core@1.6.0",
     "vitest": "5.1.0",
-    "glob@>=9.0.0 <14.0.2": "14.0.5",
+    "glob@>=9.0.0 <14.0.6": "14.0.7",
+    "cross-spawn@>=7.0.0 <7.1.0": "7.1.0",
+    "cross-spawn@>=6.0.0 <6.0.7": "6.0.7",
     "minimatch@>=7.0.0 <11.0.1": "11.0.8"
   },
   "workspaces": [

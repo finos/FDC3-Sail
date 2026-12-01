@@ -5,7 +5,12 @@ import type {
   SailExtensionManifest,
   SailExtensionStorage,
 } from "./types"
-import { isSailExtensionManifest, pickActivate, pickDeactivate, resolveExtensionModuleUrl } from "./utils"
+import {
+  isSailExtensionManifest,
+  pickActivate,
+  pickDeactivate,
+  resolveExtensionModuleUrl,
+} from "./utils"
 
 export type FetchJson = (url: string) => Promise<unknown>
 export type ImportModule = (url: string) => Promise<unknown>
@@ -71,7 +76,10 @@ export class SailExtensionRegistry {
       pending.push({ manifest: raw, manifestUrl: url })
     }
 
-    const order = topoSortExtensions(pending.map(p => p.manifest), this.exports)
+    const order = topoSortExtensions(
+      pending.map(p => p.manifest),
+      this.exports,
+    )
     const byId = new Map(pending.map(p => [p.manifest.id, p]))
 
     for (const id of order) {
@@ -127,7 +135,9 @@ export class SailExtensionRegistry {
 
     for (const key of Object.keys(manifest.exports ?? {})) {
       if (!(key in exported)) {
-        throw new Error(`Extension ${manifest.id} declared export ${key} but activate() did not provide it`)
+        throw new Error(
+          `Extension ${manifest.id} declared export ${key} but activate() did not provide it`,
+        )
       }
     }
 

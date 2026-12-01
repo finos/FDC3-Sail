@@ -35,10 +35,7 @@ function renderResolver(
   title.style.cssText = "margin:0 0 8px;font-size:16px;"
 
   const desc = document.createElement("p")
-  const contextType =
-    request.context && typeof request.context === "object" && "type" in request.context
-      ? String((request.context as { type: string }).type)
-      : "unknown"
+  const contextType = request.context.type || "unknown"
   desc.textContent = `Multiple applications can handle “${request.intent}” for ${contextType}.`
   desc.style.cssText = "margin:0 0 12px;opacity:.8;"
 

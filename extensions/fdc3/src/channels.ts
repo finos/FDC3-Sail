@@ -6,10 +6,7 @@
 import type { SailExtensionStorage } from "@finos/sail-extension"
 import { ChannelType, type ChannelState } from "@finos/sail-headless-agent"
 import type { SailFdc3Channels, SailFdc3AppChannelChangeEvent } from "./api"
-import {
-  DEFAULT_FDC3_USER_CHANNELS,
-  USER_CHANNELS_STORAGE_KEY,
-} from "./default-user-channels"
+import { DEFAULT_FDC3_USER_CHANNELS, USER_CHANNELS_STORAGE_KEY } from "./default-user-channels"
 import type { SailFDC3ServerInstance } from "./SailFDC3ServerInstance"
 
 function cloneCatalog(channels: ChannelState[]): ChannelState[] {
@@ -18,9 +15,9 @@ function cloneCatalog(channels: ChannelState[]): ChannelState[] {
     type: ChannelType.user,
     context: [],
     displayMetadata: {
-      name: c.displayMetadata?.name ?? c.id,
-      color: c.displayMetadata?.color,
-      glyph: c.displayMetadata?.glyph,
+      name: c.displayMetadata.name ?? c.id,
+      color: c.displayMetadata.color,
+      glyph: c.displayMetadata.glyph,
     },
   }))
 }
@@ -30,9 +27,9 @@ function assertUniqueDisplayMetadata(channels: ChannelState[]): void {
   const colors = new Set<string>()
   const glyphs = new Set<string>()
   for (const c of channels) {
-    const name = c.displayMetadata?.name?.trim()
-    const color = c.displayMetadata?.color?.trim()
-    const glyph = c.displayMetadata?.glyph?.trim()
+    const name = c.displayMetadata.name?.trim()
+    const color = c.displayMetadata.color?.trim()
+    const glyph = c.displayMetadata.glyph?.trim()
     if (!name) {
       throw new Error(`Channel "${c.id}" is missing displayMetadata.name`)
     }

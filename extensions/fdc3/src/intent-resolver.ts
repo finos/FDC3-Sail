@@ -52,9 +52,7 @@ export type HostIntentResolverOptions = {
   timeoutMs?: number
 }
 
-export function createHostIntentResolver(
-  options?: HostIntentResolverOptions,
-): HostIntentResolver {
+export function createHostIntentResolver(options?: HostIntentResolverOptions): HostIntentResolver {
   const timeoutMs = options?.timeoutMs ?? 60_000
   const listeners = new Set<(request: IntentResolutionRequest) => void>()
   const pendingRequests = new Map<string, IntentResolutionRequest>()

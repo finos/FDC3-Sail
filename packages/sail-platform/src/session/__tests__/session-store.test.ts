@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "vite-plus/test"
 import type {
   AppInstanceId,
   SailAppInstance,
@@ -9,7 +9,9 @@ import type {
 import { createSessionService } from "../store"
 
 /** Minimal in-memory session for registry tests (shells own real implementations). */
-function createMemorySession(createId: () => AppInstanceId = () => crypto.randomUUID()): SailUserSession {
+function createMemorySession(
+  createId: () => AppInstanceId = () => crypto.randomUUID(),
+): SailUserSession {
   const apps = new Map<AppInstanceId, SailAppInstance>()
   const listeners = new Set<() => void>()
   const windowsByInstance = new Map<AppInstanceId, WeakRef<Window>>()
@@ -42,7 +44,7 @@ function createMemorySession(createId: () => AppInstanceId = () => crypto.random
         listeners.delete(listener)
       }
     },
-    async openApp(request: SailOpenAppRequest) {
+    openApp(request: SailOpenAppRequest) {
       const instanceId = createId()
       const app: SailAppInstance = {
         instanceId,
@@ -59,15 +61,16 @@ function createMemorySession(createId: () => AppInstanceId = () => crypto.random
       }
       apps.set(instanceId, app)
       emit()
-      return instanceId
+      return Promise.resolve(instanceId)
     },
-    async closeApp(instanceId) {
+    closeApp(instanceId) {
       if (!apps.has(instanceId)) {
-        return
+        return Promise.resolve()
       }
       apps.delete(instanceId)
       forgetWindow(instanceId)
       emit()
+      return Promise.resolve()
     },
     registerHostWindow(windowRef, instanceId) {
       windowsByInstance.set(instanceId, new WeakRef(windowRef))
@@ -101,7 +104,9 @@ describe("createSessionService", () => {
   it("rejects a second createSession", () => {
     const sessions = createSessionService()
     sessions.createSession(createMemorySession())
-    expect(() => sessions.createSession(createMemorySession())).toThrow(/already has a user session/)
+    expect(() => sessions.createSession(createMemorySession())).toThrow(
+      /already has a user session/,
+    )
   })
 
   it("tracks host Window associations via the registered session", async () => {

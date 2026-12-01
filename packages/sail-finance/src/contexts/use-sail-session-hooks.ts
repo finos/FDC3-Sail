@@ -28,9 +28,7 @@ export function useAppDirectoryStore<T>(selector?: (state: AppDirectoryStore) =>
   if (!context) {
     throw new Error("useAppDirectoryStore must be used within SailSessionProvider")
   }
-  return selector
-    ? context.useAppDirectoryStore(selector)
-    : context.useAppDirectoryStore()
+  return selector ? context.useAppDirectoryStore(selector) : context.useAppDirectoryStore()
 }
 
 export function useConnectionStore(): ConnectionStore

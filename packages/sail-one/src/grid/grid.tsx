@@ -3,12 +3,7 @@ import { useLayoutEffect, useRef, type MutableRefObject } from "react"
 import { GridStack, type GridItemHTMLElement } from "gridstack"
 import "gridstack/dist/gridstack.css"
 import styles from "./styles.module.css"
-import {
-  type AppPanel,
-  type ClientState,
-  getAppState,
-  getSession,
-} from "../state"
+import { type AppPanel, type ClientState, getAppState, getSession } from "../state"
 import { AppBarSlot } from "../extensions/AppBarSlot"
 import { findEmptyArea } from "./find-empty-area"
 import { setupTabDropTargets } from "./setup-tab-drop-targets"

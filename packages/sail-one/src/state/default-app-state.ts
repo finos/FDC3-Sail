@@ -93,7 +93,7 @@ export class DefaultAppState implements AppState {
       const instanceId = await session.openApp({
         appId: detail.appId,
         url,
-        title: catalogApp.title ?? detail.appId,
+        title: catalogApp.title,
         icon: catalogApp.icon,
       })
       return { instanceId, channel, instanceTitle }

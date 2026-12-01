@@ -1,8 +1,4 @@
-import type {
-  AppInstanceId,
-  SailUserSession,
-  SessionService,
-} from "./types"
+import type { AppInstanceId, SailUserSession, SessionService } from "./types"
 
 export type CreateSessionServiceOptions = {
   /** Unused — kept for call-site compatibility; shells own instance id factories. */
@@ -13,9 +9,7 @@ export type CreateSessionServiceOptions = {
  * Process-level single-user session registry. Hosts export this as `sail.platform.session`.
  * Shells construct a concrete {@link SailUserSession}, then register it via {@link createSession}.
  */
-export function createSessionService(
-  _options?: CreateSessionServiceOptions,
-): SessionService & {
+export function createSessionService(_options?: CreateSessionServiceOptions): SessionService & {
   createSession(session: SailUserSession): SailUserSession
 } {
   let session: SailUserSession | undefined

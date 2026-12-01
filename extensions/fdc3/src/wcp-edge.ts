@@ -64,11 +64,65 @@ function resolveHostInstanceId(
   return fromName
 }
 
-function sessionForApp(
-  sessions: SessionService,
-  instanceId: string,
-): SailUserSession | undefined {
+function sessionForApp(sessions: SessionService, instanceId: string): SailUserSession | undefined {
   return sessions.getSessionByApp(instanceId) ?? sessions.getSession()
+}
+
+function isHttpOrHttpsOrigin(origin: string): boolean {
+  try {
+    const protocol = new URL(origin).protocol
+    return protocol === "http:" || protocol === "https:"
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Admit WCP1Hello only from http(s) origins that are the host origin, a
+ * registered app Window, or a healable first-hello (`window.name` = instance id)
+ * before `registerHostWindow` runs.
+ */
+function isAllowedWcpOrigin(
+  origin: string,
+  sessions: SessionService,
+  source: MessageEventSource,
+): boolean {
+  if (!origin || origin === "null" || !isHttpOrHttpsOrigin(origin)) {
+    return false
+  }
+  if (origin === window.location.origin) {
+    return true
+  }
+  const session = sessions.getSession()
+  if (!session) {
+    return false
+  }
+  try {
+    if (session.getInstanceIdForHostWindow(source as Window)) {
+      return true
+    }
+  } catch {
+    // ignore
+  }
+  for (const app of session.getSnapshot().apps) {
+    const win = session.getHostWindow(app.instanceId)
+    if (!win) {
+      continue
+    }
+    if (win === source) {
+      return true
+    }
+    try {
+      if (win.location.origin === origin) {
+        return true
+      }
+    } catch {
+      // Cross-origin WindowProxy — identity is via WeakMap / equality above.
+    }
+  }
+  // Iframe onLoad race: contentWindow not registered yet; hosts set name=instanceId.
+  const fromName = tryReadWindowName(source)
+  return Boolean(fromName && session.getSnapshot().apps.some(app => app.instanceId === fromName))
 }
 
 /**
@@ -76,10 +130,7 @@ function sessionForApp(
  * App → DA: `post(msg, SERVER_INSTANCE)` (source on message meta).
  * DA → App: subscribe and deliver when `instanceId` matches a port.
  */
-export function startWcpBusEdge(
-  bus: SailPlatformBus,
-  options: StartWcpBusEdgeOptions,
-): () => void {
+export function startWcpBusEdge(bus: SailPlatformBus, options: StartWcpBusEdgeOptions): () => void {
   if (typeof window === "undefined" || typeof MessageChannel === "undefined") {
     return () => {
       /* no-op */
@@ -157,6 +208,10 @@ export function startWcpBusEdge(
       )
       return
     }
+    if (!isAllowedWcpOrigin(event.origin, sessions, event.source)) {
+      bus.log(`[sail.fdc3.wcp] WCP1Hello ignored — origin not admitted (${event.origin})`)
+      return
+    }
 
     const hello = data as {
       meta?: { connectionAttemptUuid?: string }
@@ -171,9 +226,7 @@ export function startWcpBusEdge(
     const resolved = resolveHostInstanceId(sessions, event.source)
     const instanceId = resolved ?? `temp-${connectionAttemptUuid}`
     if (!resolved) {
-      bus.log(
-        `[sail.fdc3.wcp] WCP1Hello with unresolved host window — using ${instanceId}`,
-      )
+      bus.log(`[sail.fdc3.wcp] WCP1Hello with unresolved host window — using ${instanceId}`)
     }
 
     // Replace any prior port for this instance (iframe reload / re-hello).

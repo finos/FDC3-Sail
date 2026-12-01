@@ -13,15 +13,9 @@ export {
   SAIL_FDC3_INTENT_RESOLVER,
   SAIL_FDC3_REGISTER_MIDDLEWARE,
 } from "./ids"
-export {
-  createSailFdc3AppContribution,
-  createSessionDirectory,
-} from "./app-contribution"
+export { createSailFdc3AppContribution, createSessionDirectory } from "./app-contribution"
 export { createRegisterMiddleware } from "./apply-middleware"
-export {
-  DEFAULT_FDC3_USER_CHANNELS,
-  USER_CHANNELS_STORAGE_KEY,
-} from "./default-user-channels"
+export { DEFAULT_FDC3_USER_CHANNELS, USER_CHANNELS_STORAGE_KEY } from "./default-user-channels"
 export { createSailFdc3Channels } from "./channels"
 export {
   SailFDC3ServerInstance,

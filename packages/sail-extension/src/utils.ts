@@ -5,14 +5,15 @@ export function isSailExtensionManifest(value: unknown): value is SailExtensionM
   if (value === null || typeof value !== "object") {
     return false
   }
-  const m = value as SailExtensionManifest
+  const m = value as Record<string, unknown>
+  const activation = m.activation
   return (
     typeof m.id === "string" &&
     typeof m.title === "string" &&
     typeof m.version === "string" &&
-    m.activation !== null &&
-    typeof m.activation === "object" &&
-    typeof m.activation.module === "string"
+    activation !== null &&
+    typeof activation === "object" &&
+    typeof (activation as { module?: unknown }).module === "string"
   )
 }
 
@@ -100,16 +101,15 @@ export function pickSailExtensionUIs(mod: unknown): SailExtensionUI[] {
  * absolutized against `globalThis.location` when present.
  */
 export function resolveExtensionModuleUrl(manifestUrl: string, modulePath: string): string {
-  const base =
-    /^[a-z][a-z0-9+.-]*:/i.test(manifestUrl)
-      ? manifestUrl
-      : new URL(
-          manifestUrl,
-          typeof globalThis !== "undefined" &&
-            "location" in globalThis &&
-            (globalThis as { location?: { href?: string } }).location?.href
-            ? (globalThis as { location: { href: string } }).location.href
-            : "http://localhost/",
-        ).href
+  const base = /^[a-z][a-z0-9+.-]*:/i.test(manifestUrl)
+    ? manifestUrl
+    : new URL(
+        manifestUrl,
+        typeof globalThis !== "undefined" &&
+          "location" in globalThis &&
+          (globalThis as { location?: { href?: string } }).location?.href
+          ? (globalThis as { location: { href: string } }).location.href
+          : "http://localhost/",
+      ).href
   return new URL(modulePath, base).href
 }

@@ -98,7 +98,7 @@ export class SailFinanceUserSession implements SailUserSession {
       instanceId,
       appId: request.appId,
       placement: {
-        ...(request.placement ?? {}),
+        ...request.placement,
         ...(request.url ? { url: request.url } : {}),
         ...(request.title ? { title: request.title } : {}),
         ...(request.icon ? { icon: request.icon } : {}),
@@ -168,7 +168,7 @@ export class SailFinanceUserSession implements SailUserSession {
       for (const [tabId, tab] of workspace.layout.tabs) {
         if (tab.panels.has(instanceId)) {
           workspaceStore.removePanel(workspace.uuid, tabId, instanceId)
-          console.log(`[Sail] Closed app panel ${instanceId}`, {
+          console.log("[Sail] Closed app panel %s", instanceId, {
             workspaceId: workspace.uuid,
             tabId,
           })
@@ -212,7 +212,8 @@ export class SailFinanceUserSession implements SailUserSession {
       }
       this.registerHostWindow(win, instanceId)
       this.popupWatcher.registerPopup(instanceId, win)
-      console.log(`[Sail] Launched app ${request.appId} as tab ${instanceId}`, { url })
+      // Controlled format string — appId/instanceId are untrusted AppD/runtime values.
+      console.log("[Sail] Launched app %s as tab %s", request.appId, instanceId, { url })
       return
     }
 
@@ -238,22 +239,23 @@ export class SailFinanceUserSession implements SailUserSession {
       icon: app.icon || null,
     })
 
-    console.log(`[Sail] Launched app ${app.appId} as panel ${instanceId}`, {
+    console.log("[Sail] Launched app %s as panel %s", app.appId, instanceId, {
       workspaceId: activeWorkspaceId,
       tabId: activeTabId,
       url,
     })
   }
 
-  private async unmountApp(instanceId: AppInstanceId): Promise<void> {
+  private unmountApp(instanceId: AppInstanceId): Promise<void> {
     if (this.popupWatcher.hasPopup(instanceId)) {
       this.popupWatcher.closePopupForInstance(instanceId)
       this.unregisterHostWindow(instanceId)
       console.log(`[Sail] Closed app tab ${instanceId}`)
-      return
+      return Promise.resolve()
     }
     if (!this.removePanelIfPresent(instanceId)) {
       console.warn(`[Sail] close: no panel/tab found for instance ${instanceId}`)
     }
+    return Promise.resolve()
   }
 }

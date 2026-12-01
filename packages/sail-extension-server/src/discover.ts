@@ -56,7 +56,9 @@ export type DefaultStoredExtensionsOptions = {
 /**
  * Build the seed `StoredExtension[]` from every package under `extensionsDir`.
  */
-export function defaultStoredExtensions(options: DefaultStoredExtensionsOptions): StoredExtension[] {
+export function defaultStoredExtensions(
+  options: DefaultStoredExtensionsOptions,
+): StoredExtension[] {
   const inactive = options.inactiveIds ?? DEFAULT_INACTIVE_EXTENSION_IDS
   const publicBasePath = options.publicBasePath ?? "/extensions"
   return discoverExtensions(options.extensionsDir).map(d => ({

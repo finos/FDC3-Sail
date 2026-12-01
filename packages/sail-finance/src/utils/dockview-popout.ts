@@ -41,6 +41,14 @@ export function bootstrapDockviewPopoutShell(): void {
     if (event.source === window || event.source === opener) {
       return
     }
+    // Origin check (CodeQL js/missing-origin-check): reject opaque origins; allow
+    // same-origin chrome and Window-backed app iframes (often cross-origin).
+    if (!event.origin || event.origin === "null") {
+      return
+    }
+    if (event.origin !== window.location.origin && !(event.source instanceof Window)) {
+      return
+    }
 
     const ports = event.ports.length > 0 ? [...event.ports] : undefined
     opener.postMessage(event.data, event.origin, ports)

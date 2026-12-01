@@ -43,7 +43,9 @@ function createInstanceExport(getLive: () => FDC3ServerInstance | undefined): FD
         )
       }
       const value = Reflect.get(live, prop, live)
-      return typeof value === "function" ? (value as (...args: unknown[]) => unknown).bind(live) : value
+      return typeof value === "function"
+        ? (value as (...args: unknown[]) => unknown).bind(live)
+        : value
     },
   })
 }
@@ -62,13 +64,13 @@ export async function activate(ctx: SailExtensionContext) {
   }
 
   const channels = await createSailFdc3Channels(ctx.storage)
-  const { appContribution, dispose: disposeContribution } = createSailFdc3AppContribution(catalog)
+  const fdc3Apps = createSailFdc3AppContribution(catalog)
+  const { appContribution } = fdc3Apps
+  const disposeContribution = () => {
+    fdc3Apps.dispose()
+  }
 
-  const autoResolve =
-    typeof import.meta !== "undefined" &&
-    isAutoResolve(
-      (import.meta as ImportMeta & { env?: { VITE_AUTO_RESOLVE?: string } }).env?.VITE_AUTO_RESOLVE,
-    )
+  const autoResolve = isAutoResolve(import.meta.env.VITE_AUTO_RESOLVE)
 
   /** Always exported; hosts/UI subscribe even when the DA uses programmatic resolve. */
   const intentResolver = createHostIntentResolver()

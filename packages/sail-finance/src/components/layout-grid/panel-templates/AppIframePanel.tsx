@@ -26,7 +26,7 @@ export const AppIframePanel = ({ api, panel }: AppIframePanelProps) => {
   const session = useSailSession()
   const { registerPanel } = useConnectionStore()
 
-  console.log(`[AppIframePanel] Rendering panel: ${panel.panelId} with URL: ${panel.url}`)
+  console.log("[AppIframePanel] Rendering panel: %s with URL: %s", panel.panelId, panel.url)
 
   useEffect(() => {
     api.setRenderer(APP_PANEL_RENDERER)
@@ -54,9 +54,9 @@ export const AppIframePanel = ({ api, panel }: AppIframePanelProps) => {
       name={panel.panelId}
       onLoad={event => {
         registerIframeWindow(event.currentTarget)
-        console.log(`[AppIframePanel] ${panel.panelId} - Iframe loaded successfully`)
+        console.log("[AppIframePanel] %s - Iframe loaded successfully", panel.panelId)
       }}
-      onError={e => console.error(`[AppIframePanel] ${panel.panelId} - Iframe load error:`, e)}
+      onError={e => console.error("[AppIframePanel] %s - Iframe load error:", panel.panelId, e)}
       style={{
         width: "100%",
         height: "100%",

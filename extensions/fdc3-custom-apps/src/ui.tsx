@@ -48,7 +48,7 @@ function CustomAppsConfig({ storage }: SailExtensionUIProps) {
       <ul style={{ margin: 0, paddingLeft: 18 }}>
         {settings.apps.map(a => (
           <li key={a.appId} style={{ marginBottom: 6 }}>
-            <strong>{a.title ?? a.appId}</strong> <code>{a.appId}</code>{" "}
+            <strong>{a.title}</strong> <code>{a.appId}</code>{" "}
             <button
               type="button"
               onClick={() => {

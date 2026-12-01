@@ -6,9 +6,7 @@ export type SailExtensionStorageChange = {
   op: "set" | "remove"
 }
 
-export type SailExtensionStorageChangeListener = (
-  change: SailExtensionStorageChange,
-) => void
+export type SailExtensionStorageChangeListener = (change: SailExtensionStorageChange) => void
 
 /**
  * Host-owned persistence for one extension.
@@ -47,9 +45,7 @@ export interface SailExtensionContext {
 /** Keys must match capability ids declared in the manifest `exports` map. */
 export type ActivateResult = { exports?: Record<string, unknown> } | void
 
-export type ActivateFn = (
-  ctx: SailExtensionContext,
-) => ActivateResult | Promise<ActivateResult>
+export type ActivateFn = (ctx: SailExtensionContext) => ActivateResult | Promise<ActivateResult>
 
 export type DeactivateFn = () => void | Promise<void>
 

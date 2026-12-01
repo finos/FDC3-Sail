@@ -19,11 +19,7 @@ import {
   OpenHandlerV2,
   OpenHandlerV3,
 } from "@finos/sail-headless-agent"
-import {
-  SERVER_INSTANCE,
-  type SailPlatformBus,
-  type SailUserSession,
-} from "@finos/sail-platform"
+import { SERVER_INSTANCE, type SailPlatformBus, type SailUserSession } from "@finos/sail-platform"
 import type { SailFdc3AppChannelChangeEvent } from "./api"
 import type { IntentResolver } from "./intent-resolver"
 
@@ -53,9 +49,7 @@ export class SailFDC3ServerInstance extends AbstractFDC3ServerInstance {
   /** Wire versions from WCP3Handshake, applied when the registration appears. */
   private readonly negotiatedVersions = new Map<InstanceID, Fdc3ApiVersion>()
   private readonly stateListeners = new Set<(instanceId: string, state: State) => void>()
-  private readonly userChannelListeners = new Set<
-    (event: SailFdc3AppChannelChangeEvent) => void
-  >()
+  private readonly userChannelListeners = new Set<(event: SailFdc3AppChannelChangeEvent) => void>()
   private unsubReceive?: () => void
   /** Prefer proxied agent.receive when set (middleware). */
   private receiveTarget?: (message: { type: string }, from: InstanceID) => Promise<void>
@@ -108,9 +102,7 @@ export class SailFDC3ServerInstance extends AbstractFDC3ServerInstance {
     })
   }
 
-  setReceiveTarget(
-    handler: (message: { type: string }, from: InstanceID) => Promise<void>,
-  ): void {
+  setReceiveTarget(handler: (message: { type: string }, from: InstanceID) => Promise<void>): void {
     this.receiveTarget = handler
   }
 
@@ -124,9 +116,7 @@ export class SailFDC3ServerInstance extends AbstractFDC3ServerInstance {
   /**
    * Host chrome: fire when current user channel changes (DACP join/leave or setUserChannel).
    */
-  onUserChannelChange(
-    listener: (event: SailFdc3AppChannelChangeEvent) => void,
-  ): () => void {
+  onUserChannelChange(listener: (event: SailFdc3AppChannelChangeEvent) => void): () => void {
     this.userChannelListeners.add(listener)
     return () => {
       this.userChannelListeners.delete(listener)
@@ -170,7 +160,7 @@ export class SailFDC3ServerInstance extends AbstractFDC3ServerInstance {
     const instanceId = await this.session.openApp({
       appId,
       url,
-      title: app.title ?? appId,
+      title: app.title,
     })
     this.setInstanceDetails(instanceId, {
       appId,
@@ -184,7 +174,7 @@ export class SailFDC3ServerInstance extends AbstractFDC3ServerInstance {
   async close(instanceId: InstanceID): Promise<void> {
     await this.setAppState(instanceId, State.Terminated)
     await this.session.closeApp(instanceId)
-    this.cleanupApp(instanceId)
+    await this.cleanupApp(instanceId)
     this.instances.delete(instanceId)
   }
 
@@ -233,32 +223,30 @@ export class SailFDC3ServerInstance extends AbstractFDC3ServerInstance {
     this.emitAppState(from, State.Pending)
   }
 
-  override async receive(
-    message: { type: string },
-    from: InstanceID,
-  ): Promise<void> {
+  override async receive(message: { type: string }, from: InstanceID): Promise<void> {
     this.ensureHostOpenedInstance(from)
-    await super.receive(message as never, from)
+    await super.receive(message, from)
   }
 
-  async setAppState(app: InstanceID, newState: State): Promise<void> {
+  setAppState(app: InstanceID, newState: State): Promise<void> {
     const details = this.instances.get(app)
     if (details) {
       this.instances.set(app, { ...details, state: newState })
     }
     this.emitAppState(app, newState)
+    return Promise.resolve()
   }
 
-  async getConnectedApps(): Promise<AppRegistration[]> {
-    return [...this.instances.values()].filter(a => a.state === State.Connected)
+  getConnectedApps(): Promise<AppRegistration[]> {
+    return Promise.resolve([...this.instances.values()].filter(a => a.state === State.Connected))
   }
 
-  async getAllApps(): Promise<AppRegistration[]> {
-    return [...this.instances.values()]
+  getAllApps(): Promise<AppRegistration[]> {
+    return Promise.resolve([...this.instances.values()])
   }
 
-  async isAppConnected(app: InstanceID): Promise<boolean> {
-    return this.instances.get(app)?.state === State.Connected
+  isAppConnected(app: InstanceID): Promise<boolean> {
+    return Promise.resolve(this.instances.get(app)?.state === State.Connected)
   }
 
   log(message: string): void {

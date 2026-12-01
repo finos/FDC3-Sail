@@ -11,7 +11,7 @@ import {
 
 const SOURCE_ID = "customApps"
 
-export async function activate(ctx: SailExtensionContext) {
+export function activate(ctx: SailExtensionContext) {
   const registry = ctx.getExport<SailFdc3AppContribution>(SAIL_FDC3_APP_CONTRIBUTION)
   if (!registry) {
     throw new Error(`sail.fdc3.customApps requires ${SAIL_FDC3_APP_CONTRIBUTION}`)

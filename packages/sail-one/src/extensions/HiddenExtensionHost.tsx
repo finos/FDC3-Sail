@@ -15,10 +15,7 @@ import {
 function HiddenUiMount({ ui }: { ui: LoadedSailExtensionUI }) {
   const host = useRef<HTMLDivElement>(null)
   const storage = useMemo(() => createSailOneExtensionStorage(ui.coreId), [ui.coreId])
-  const props = useMemo(
-    () => ({ storage, getExport: getExtensionExport }),
-    [storage],
-  )
+  const props = useMemo(() => ({ storage, getExport: getExtensionExport }), [storage])
 
   useEffect(() => {
     const el = host.current

@@ -76,6 +76,6 @@ export function createLocalUserStorage(options?: LocalUserStorageOptions): SailU
       return Promise.resolve(keys)
     },
 
-    onChange: changes.onChange,
+    onChange: listener => changes.onChange(listener),
   }
 }

@@ -14,11 +14,7 @@
   "activation": {
     "module": "./src/activate.ts"
   },
-  "extensionDependencies": [
-    "sail.platform.bus",
-    "sail.platform.session",
-    "sail.platform.catalog"
-  ],
+  "extensionDependencies": ["sail.platform.bus", "sail.platform.session", "sail.platform.catalog"],
   "exports": {
     "sail.fdc3.instance": {
       "description": "Middleware-wrapped FDC3ServerInstance (ready after the platform session is created)"

@@ -17,7 +17,7 @@ import {
  * Log bus traffic (settings from extension storage) and publish a message-count
  * capability for other extensions.
  */
-export async function activate(ctx: SailExtensionContext) {
+export function activate(ctx: SailExtensionContext) {
   const bus = ctx.getExport<SailPlatformBus>(SAIL_PLATFORM_BUS)
   const sessions = ctx.getExport<SessionService>(SAIL_PLATFORM_SESSION)
   if (!bus || !sessions) {
@@ -40,9 +40,7 @@ export async function activate(ctx: SailExtensionContext) {
     attached = true
     unsubscribe = bus.subscribe(async (message, instanceId) => {
       const type =
-        message !== null && typeof message === "object" && "type" in message
-          ? String((message as { type: unknown }).type)
-          : typeof message
+        typeof message === "object" && "type" in message ? String(message.type) : typeof message
       if (type.startsWith("heartbeat")) {
         return
       }

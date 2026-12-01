@@ -11,12 +11,10 @@ export type { AppInstanceId }
  */
 export const SERVER_INSTANCE = "sail.SERVER_INSTANCE" as const
 
-export type BusPeerId = AppInstanceId | typeof SERVER_INSTANCE
+/** App instance id, or {@link SERVER_INSTANCE} for Desktop Agent–bound traffic. */
+export type BusPeerId = AppInstanceId
 
-export type SailBusMessageHandler = (
-  message: object,
-  instanceId: BusPeerId,
-) => void | Promise<void>
+export type SailBusMessageHandler = (message: object, instanceId: BusPeerId) => void | Promise<void>
 
 export interface SailPlatformBus {
   log(message: string): void

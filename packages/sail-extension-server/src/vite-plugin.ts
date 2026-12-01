@@ -51,11 +51,23 @@ function collectModuleEntries(extensionsDir: string): { name: string; file: stri
         modules.add(item.module)
       }
     }
+    const extensionRoot = path.resolve(d.root)
     for (const mod of modules) {
       const rel = mod.replace(/^\.\//, "").replace(/\.(tsx|ts|jsx|js)$/, "")
-      const abs = path.resolve(d.root, mod)
-      if (!fs.existsSync(abs)) {
-        throw new Error(`Extension module missing: ${abs}`)
+      const abs = path.resolve(extensionRoot, mod)
+      if (!abs.startsWith(extensionRoot + path.sep) && abs !== extensionRoot) {
+        throw new Error(`Extension module escapes package root: ${mod}`)
+      }
+      try {
+        const st = fs.statSync(abs)
+        if (!st.isFile()) {
+          throw new Error(`Extension module missing: ${abs}`)
+        }
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+          throw new Error(`Extension module missing: ${abs}`)
+        }
+        throw error
       }
       entries.push({
         name: `extensions/${d.dirName}/${rel}`,
@@ -77,69 +89,84 @@ function attachExtensionsMiddleware(
   const { extensionsDir, publicBasePath, jsonPath } = options
   const base = publicBasePath.replace(/\/$/, "") || "/extensions"
 
-  server.middlewares.use(async (req, res, next) => {
-    const url = req.url ?? ""
-    const pathname = url.split("?")[0] ?? ""
+  server.middlewares.use((req, res, next) => {
+    void (async () => {
+      const url = req.url ?? ""
+      const pathname = url.split("?")[0] ?? ""
 
-    if (pathname === `/${EXTENSIONS_JSON_FILENAME}`) {
-      if (req.method === "GET" || req.method === "HEAD") {
-        try {
-          const list = readExtensionsJson(jsonPath)
-          const body = `${JSON.stringify(list, null, 2)}\n`
-          res.statusCode = 200
-          res.setHeader("Content-Type", "application/json; charset=utf-8")
-          res.setHeader("Cache-Control", "no-store")
-          if (req.method === "HEAD") {
-            res.end()
-          } else {
-            res.end(body)
+      if (pathname === `/${EXTENSIONS_JSON_FILENAME}`) {
+        if (req.method === "GET" || req.method === "HEAD") {
+          try {
+            const list = readExtensionsJson(jsonPath)
+            const body = `${JSON.stringify(list, null, 2)}\n`
+            res.statusCode = 200
+            res.setHeader("Content-Type", "application/json; charset=utf-8")
+            res.setHeader("Cache-Control", "no-store")
+            if (req.method === "HEAD") {
+              res.end()
+            } else {
+              res.end(body)
+            }
+          } catch (error) {
+            res.statusCode = 500
+            res.end(String(error))
           }
-        } catch (error) {
-          res.statusCode = 500
-          res.end(String(error))
-        }
-        return
-      }
-    }
-
-    if (pathname.startsWith(`${base}/`)) {
-      const rel = pathname.slice(base.length + 1)
-      const filePath = path.resolve(extensionsDir, rel)
-      if (!filePath.startsWith(path.resolve(extensionsDir))) {
-        res.statusCode = 403
-        res.end("Forbidden")
-        return
-      }
-      if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-        next()
-        return
-      }
-      if (filePath.endsWith(".json")) {
-        res.statusCode = 200
-        res.setHeader("Content-Type", "application/json; charset=utf-8")
-        res.end(fs.readFileSync(filePath))
-        return
-      }
-      // Transform via /@fs so modules outside the Vite root share the host React graph.
-      try {
-        const fsUrl = `/@fs/${filePath.split(path.sep).join("/")}`
-        const result = await server.transformRequest(fsUrl)
-        if (!result) {
-          next()
           return
         }
-        res.statusCode = 200
-        res.setHeader("Content-Type", "text/javascript; charset=utf-8")
-        res.end(result.code)
-        return
-      } catch (error) {
-        res.statusCode = 500
-        res.end(String(error))
-        return
       }
-    }
 
-    next()
+      if (pathname.startsWith(`${base}/`)) {
+        const rel = pathname.slice(base.length + 1)
+        const extensionsRoot = path.resolve(extensionsDir)
+        const filePath = path.resolve(extensionsRoot, rel)
+        if (!filePath.startsWith(extensionsRoot + path.sep) && filePath !== extensionsRoot) {
+          res.statusCode = 403
+          res.end("Forbidden")
+          return
+        }
+        // Open once — avoid existsSync/statSync → readFileSync TOCTOU (CodeQL js/file-system-race).
+        let fileBytes: Buffer
+        try {
+          fileBytes = fs.readFileSync(filePath)
+        } catch (error) {
+          if (
+            (error as NodeJS.ErrnoException).code === "ENOENT" ||
+            (error as NodeJS.ErrnoException).code === "EISDIR"
+          ) {
+            next()
+            return
+          }
+          res.statusCode = 500
+          res.end("Internal Server Error")
+          return
+        }
+        if (filePath.endsWith(".json")) {
+          res.statusCode = 200
+          res.setHeader("Content-Type", "application/json; charset=utf-8")
+          res.end(fileBytes)
+          return
+        }
+        // Transform via /@fs so modules outside the Vite root share the host React graph.
+        try {
+          const fsUrl = `/@fs/${filePath.split(path.sep).join("/")}`
+          const result = await server.transformRequest(fsUrl)
+          if (!result) {
+            next()
+            return
+          }
+          res.statusCode = 200
+          res.setHeader("Content-Type", "text/javascript; charset=utf-8")
+          res.end(result.code)
+          return
+        } catch {
+          res.statusCode = 500
+          res.end("Internal Server Error")
+          return
+        }
+      }
+
+      next()
+    })()
   })
 }
 
@@ -155,8 +182,7 @@ export function createExtensionsJsonVitePlugin(
   const extensionsDir = path.resolve(options.extensionsDir)
   const publicBasePath = options.publicBasePath ?? "/extensions"
   const jsonPath = extensionsJsonPath(hostRoot)
-  const seed =
-    options.seed ?? defaultStoredExtensions({ extensionsDir, publicBasePath })
+  const seed = options.seed ?? defaultStoredExtensions({ extensionsDir, publicBasePath })
 
   let outDir = "dist"
 

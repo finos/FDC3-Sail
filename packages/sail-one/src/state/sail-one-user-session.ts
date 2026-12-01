@@ -90,9 +90,7 @@ export class SailOneUserSession implements SailUserSession {
       return undefined
     }
     const launch = this.pending.splice(idx, 1)[0]
-    return launch
-      ? { hosting: launch.hosting, instanceTitle: launch.instanceTitle }
-      : undefined
+    return launch ? { hosting: launch.hosting, instanceTitle: launch.instanceTitle } : undefined
   }
 
   /** Force the next open into a docked panel (e.g. deep-link / conformance). */
@@ -117,7 +115,7 @@ export class SailOneUserSession implements SailUserSession {
       instanceId,
       appId: request.appId,
       placement: {
-        ...(request.placement ?? {}),
+        ...request.placement,
         ...(request.url ? { url: request.url } : {}),
         ...(request.title ? { title: request.title } : {}),
         ...(request.icon ? { icon: request.icon } : {}),

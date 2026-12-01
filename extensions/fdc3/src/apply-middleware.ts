@@ -14,7 +14,7 @@ export function createRegisterMiddleware(inner: FDC3ServerInstance): {
   const entries: Entry[] = []
   let nextId = 0
 
-  const agent = new Proxy(inner, {
+  const agent: FDC3ServerInstance = new Proxy(inner, {
     get(target, prop, receiver) {
       if (prop === "receive") {
         return async (message: Inbound, from: InstanceID) => {
@@ -27,7 +27,7 @@ export function createRegisterMiddleware(inner: FDC3ServerInstance): {
             if (!mw.receive) {
               return run(index + 1)
             }
-            const nextReceiver = new Proxy(receiver as FDC3ServerInstance, {
+            const nextReceiver: FDC3ServerInstance = new Proxy(receiver, {
               get(t, p, r) {
                 if (p === "receive") {
                   return (_m: Inbound, _f: InstanceID) => run(index + 1)
@@ -51,7 +51,7 @@ export function createRegisterMiddleware(inner: FDC3ServerInstance): {
             if (!mw.post) {
               return run(index + 1)
             }
-            const nextReceiver = new Proxy(receiver as FDC3ServerInstance, {
+            const nextReceiver: FDC3ServerInstance = new Proxy(receiver, {
               get(t, p, r) {
                 if (p === "post") {
                   return (_m: object, _id: InstanceID) => run(index + 1)
@@ -70,7 +70,7 @@ export function createRegisterMiddleware(inner: FDC3ServerInstance): {
       }
       return value
     },
-  }) as FDC3ServerInstance
+  })
 
   const registerMiddleware: RegisterMiddleware = mw => {
     const entry: Entry = {

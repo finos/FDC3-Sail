@@ -47,16 +47,20 @@ describe("sail-env query helpers", () => {
   })
 
   it("resolveBootFdc3DirectoryUrl reads process.env when set", () => {
-    const previous = process.env.VITE_FDC3_DIRECTORY_URL
-    process.env.VITE_FDC3_DIRECTORY_URL = "https://env.example/boot.json"
+    const proc = (globalThis as { process?: { env: Record<string, string | undefined> } }).process
+    if (!proc?.env) {
+      throw new Error("process.env unavailable in test environment")
+    }
+    const previous = proc.env.VITE_FDC3_DIRECTORY_URL
+    proc.env.VITE_FDC3_DIRECTORY_URL = "https://env.example/boot.json"
     try {
       // No location.search in the test worker — falls through to process.env.
       expect(resolveBootFdc3DirectoryUrl()).toBe("https://env.example/boot.json")
     } finally {
       if (previous === undefined) {
-        delete process.env.VITE_FDC3_DIRECTORY_URL
+        delete proc.env.VITE_FDC3_DIRECTORY_URL
       } else {
-        process.env.VITE_FDC3_DIRECTORY_URL = previous
+        proc.env.VITE_FDC3_DIRECTORY_URL = previous
       }
     }
   })

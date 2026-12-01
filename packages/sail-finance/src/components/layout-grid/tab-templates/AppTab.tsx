@@ -52,11 +52,7 @@ export const AppTab = (props: IDockviewPanelHeaderProps) => {
           onError={() => setIconError(true)}
         />
       ) : null}
-      <DockviewDefaultTab
-        {...props}
-        hideClose
-        style={{ flex: 1, minWidth: 0, padding: 0 }}
-      />
+      <DockviewDefaultTab {...props} hideClose style={{ flex: 1, minWidth: 0, padding: 0 }} />
       {instanceId ? (
         <div
           style={{ display: "inline-flex", alignItems: "center", flexShrink: 0 }}

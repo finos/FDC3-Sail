@@ -3,10 +3,7 @@ import { createRoot } from "react-dom/client"
 import { ChannelType, type ChannelState } from "@finos/sail-headless-agent"
 import { SAIL_UI_CONFIG } from "@finos/sail-platform"
 import type { SailExtensionUI, SailExtensionUIProps } from "@finos/sail-extension/ui"
-import {
-  SAIL_FDC3_CHANNELS,
-  type SailFdc3Channels,
-} from "@finos/sail-extension-fdc3/api"
+import { SAIL_FDC3_CHANNELS, type SailFdc3Channels } from "@finos/sail-extension-fdc3/api"
 
 import { FDC3_CHANNELS_EXTENSION_ID } from "./ids"
 
@@ -69,13 +66,13 @@ export function ConfigScreen({ getExport }: SailExtensionUIProps) {
                 width: 12,
                 height: 12,
                 borderRadius: 9999,
-                background: c.displayMetadata?.color ?? "#888",
+                background: c.displayMetadata.color ?? "#888",
                 marginRight: 6,
                 verticalAlign: "middle",
               }}
             />
-            <strong>{c.displayMetadata?.name}</strong>{" "}
-            <code>{c.displayMetadata?.glyph}</code> <code>{c.id}</code>{" "}
+            <strong>{c.displayMetadata.name}</strong> <code>{c.displayMetadata.glyph}</code>{" "}
+            <code>{c.id}</code>{" "}
             <button
               type="button"
               onClick={() => {
@@ -90,7 +87,7 @@ export function ConfigScreen({ getExport }: SailExtensionUIProps) {
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
         <input
           placeholder="Name"
-          value={draft.displayMetadata?.name ?? ""}
+          value={draft.displayMetadata.name ?? ""}
           onChange={e =>
             setDraft({
               ...draft,
@@ -100,7 +97,7 @@ export function ConfigScreen({ getExport }: SailExtensionUIProps) {
         />
         <input
           type="color"
-          value={draft.displayMetadata?.color ?? "#888888"}
+          value={draft.displayMetadata.color ?? "#888888"}
           onChange={e =>
             setDraft({
               ...draft,
@@ -111,7 +108,7 @@ export function ConfigScreen({ getExport }: SailExtensionUIProps) {
         />
         <input
           placeholder="Icon"
-          value={draft.displayMetadata?.glyph ?? ""}
+          value={draft.displayMetadata.glyph ?? ""}
           onChange={e =>
             setDraft({
               ...draft,

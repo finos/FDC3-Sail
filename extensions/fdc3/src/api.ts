@@ -1,8 +1,4 @@
-import type {
-  ChannelState,
-  DirectoryApp,
-  FDC3ServerInstance,
-} from "@finos/sail-headless-agent"
+import type { ChannelState, DirectoryApp, FDC3ServerInstance } from "@finos/sail-headless-agent"
 
 export {
   SAIL_FDC3_APP_CONTRIBUTION,
@@ -17,9 +13,7 @@ export type SailMiddleware = Partial<{
   post: FDC3ServerInstance["post"]
 }>
 
-export type RegisterMiddleware = (
-  mw: SailMiddleware & { priority?: number },
-) => { dispose(): void }
+export type RegisterMiddleware = (mw: SailMiddleware & { priority?: number }) => { dispose(): void }
 
 /**
  * Dynamic app source. Called whenever the directory/catalog is queried.

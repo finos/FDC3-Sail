@@ -3,7 +3,7 @@
  * advertised max FDC3 wire version constant. No FDC3 protocol logic.
  */
 
-/// <reference path="../vite.d.ts" />
+import "../vite.d.ts"
 
 /** Advertised maximum FDC3 API version Sail Desktop Agents support. */
 export const SAIL_MAX_FDC3_VERSION = "3.0" as const
@@ -55,9 +55,7 @@ export type ResolveFdc3DirectoryOptions = {
  *
  * Prefer {@link resolveBootFdc3DirectoryUrl} when reading the live page / process env.
  */
-export function resolveFdc3Directory(
-  options?: ResolveFdc3DirectoryOptions,
-): string | undefined {
+export function resolveFdc3Directory(options?: ResolveFdc3DirectoryOptions): string | undefined {
   if (options?.search) {
     const fromQuery = toSearchParams(options.search).get("fdc3Directory")
     if (fromQuery && fromQuery.length > 0) {
@@ -85,7 +83,7 @@ export function resolveBootFdc3DirectoryUrl(): string | undefined {
       ? (globalThis as { location: { search: string } }).location.search
       : undefined
 
-  const fromImportMeta = import.meta.env?.VITE_FDC3_DIRECTORY_URL
+  const fromImportMeta = import.meta.env.VITE_FDC3_DIRECTORY_URL
   const proc = (globalThis as { process?: ProcessEnv }).process
   const fromProcess = proc?.env?.VITE_FDC3_DIRECTORY_URL
 

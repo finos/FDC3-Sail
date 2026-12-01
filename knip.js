@@ -43,11 +43,7 @@ const config = {
   workspaces: {
     // Cucumber steps are entry points (not imported from src).
     "packages/sail-headless-agent": {
-      entry: [
-        "test/step-definitions/*.steps.ts",
-        "test/support/*.ts",
-        "test/world/index.ts",
-      ],
+      entry: ["test/step-definitions/*.steps.ts", "test/support/*.ts", "test/world/index.ts"],
     },
     // Extensions are loaded via extensions.json / Vite, not static imports.
     "packages/sail-finance": {

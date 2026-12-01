@@ -29,11 +29,7 @@ export const SIDEBAR = "sidebar" as const
 /** Open the app in a tray / utility region. */
 export const TRAY = "tray" as const
 
-export type SailWebAppLocation =
-  | typeof NEW_WINDOW
-  | typeof PANEL
-  | typeof SIDEBAR
-  | typeof TRAY
+export type SailWebAppLocation = typeof NEW_WINDOW | typeof PANEL | typeof SIDEBAR | typeof TRAY
 
 /**
  * Catalog app that launches a web URL.

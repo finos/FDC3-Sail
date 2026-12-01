@@ -54,13 +54,14 @@ export function activeManifestUrls(
     baseOrigin?: string
   },
 ): string[] {
-  return list
-    .filter(e => e.active)
-    .map(e => resolveExtensionUrl(e.url, options?.baseOrigin))
+  return list.filter(e => e.active).map(e => resolveExtensionUrl(e.url, options?.baseOrigin))
 }
 
 /** Public path for a bundled extension manifest under the host origin. */
-export function bundledExtensionManifestPath(dirName: string, publicBasePath = "/extensions"): string {
+export function bundledExtensionManifestPath(
+  dirName: string,
+  publicBasePath = "/extensions",
+): string {
   const base = publicBasePath.replace(/\/$/, "") || "/extensions"
   return `${base}/${dirName}/sail.extension.json`
 }

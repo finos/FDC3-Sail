@@ -73,11 +73,7 @@ export function ConfigScreen({ storage }: SailExtensionUIProps) {
         ))}
       </ul>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <input
-          placeholder="Label"
-          value={label}
-          onChange={e => setLabel(e.target.value)}
-        />
+        <input placeholder="Label" value={label} onChange={e => setLabel(e.target.value)} />
         <input
           placeholder="https://…/apps"
           value={url}

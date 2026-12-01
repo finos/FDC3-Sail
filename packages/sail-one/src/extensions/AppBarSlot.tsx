@@ -29,10 +29,7 @@ function AppBarUiMount({ ui, instanceId }: { ui: LoadedSailExtensionUI; instance
   }, [ui, props])
 
   return (
-    <div
-      ref={host}
-      style={{ display: "inline-flex", alignItems: "center", color: "inherit" }}
-    />
+    <div ref={host} style={{ display: "inline-flex", alignItems: "center", color: "inherit" }} />
   )
 }
 

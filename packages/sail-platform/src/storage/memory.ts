@@ -34,6 +34,6 @@ export function createMemoryUserStorage(): SailUserStorage {
       return Promise.resolve([...entries.keys()].filter(key => key.startsWith(scope)))
     },
 
-    onChange: changes.onChange,
+    onChange: listener => changes.onChange(listener),
   }
 }

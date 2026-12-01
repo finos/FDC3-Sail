@@ -3,11 +3,7 @@
  * Renders nothing until the Desktop Agent knows this instance (non-FDC3 apps stay blank).
  */
 
-import {
-  State,
-  type AppRegistration,
-  type FDC3ServerInstance,
-} from "@finos/sail-headless-agent"
+import { State, type AppRegistration, type FDC3ServerInstance } from "@finos/sail-headless-agent"
 import { getAppBarProperties, SAIL_UI_APP_BAR } from "@finos/sail-platform"
 import type { SailExtensionUI, SailExtensionUIProps } from "@finos/sail-extension/ui"
 import { SAIL_FDC3_INSTANCE } from "./ids"

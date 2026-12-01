@@ -1,20 +1,10 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 import { createRoot } from "react-dom/client"
 import type { ChannelState } from "@finos/sail-headless-agent"
 import { getAppBarProperties, SAIL_UI_APP_BAR } from "@finos/sail-platform"
 import type { SailExtensionUI, SailExtensionUIProps } from "@finos/sail-extension/ui"
-import {
-  SAIL_FDC3_CHANNELS,
-  type SailFdc3Channels,
-} from "@finos/sail-extension-fdc3/api"
+import { SAIL_FDC3_CHANNELS, type SailFdc3Channels } from "@finos/sail-extension-fdc3/api"
 
 import { FDC3_CHANNELS_EXTENSION_ID } from "./ids"
 
@@ -102,8 +92,8 @@ function ChannelMenu({
             <div style={{ fontSize: 11, opacity: 0.7, marginBottom: 4 }}>User Channels</div>
             {channels.map(channel => {
               const selected = selectedChannelId === channel.id
-              const color = channel.displayMetadata?.color ?? "#888"
-              const name = channel.displayMetadata?.name ?? channel.id
+              const color = channel.displayMetadata.color ?? "#888"
+              const name = channel.displayMetadata.name ?? channel.id
               return (
                 <button
                   key={channel.id}
@@ -160,9 +150,7 @@ function ChannelMenu({
             {channels.length === 0 && (
               <div style={{ fontSize: 12, opacity: 0.6 }}>No channels available</div>
             )}
-            {error && (
-              <div style={{ marginTop: 4, fontSize: 11, color: "#b91c1c" }}>{error}</div>
-            )}
+            {error && <div style={{ marginTop: 4, fontSize: 11, color: "#b91c1c" }}>{error}</div>}
           </div>,
           document.body,
         )
@@ -234,8 +222,8 @@ export function ChannelSelectorAppBar({ getExport, properties }: SailExtensionUI
   }
 
   const current = catalog.find(c => c.id === currentId)
-  const color = current?.displayMetadata?.color ?? "var(--muted-foreground, #888)"
-  const label = current?.displayMetadata?.name ?? "No channel"
+  const color = current?.displayMetadata.color ?? "var(--muted-foreground, #888)"
+  const label = current?.displayMetadata.name ?? "No channel"
 
   const handleSelect = (channelId: string | null) => {
     void (async () => {

@@ -20,10 +20,20 @@ type SailHostManifest = {
 
 function sailHostManifest(app: DirectoryApp): SailHostManifest {
   const sail = app.hostManifests?.sail
-  if (typeof sail !== "object" || sail === null) {
+  // HostManifest schema is Record<string, never>; Sail adds known keys at runtime.
+  if (sail === undefined || typeof sail === "string") {
     return {}
   }
-  return sail as SailHostManifest
+  const record: Record<string, unknown> = { ...sail }
+  return {
+    ...(typeof record.forceNewWindow === "boolean"
+      ? { forceNewWindow: record.forceNewWindow }
+      : {}),
+    ...(typeof record.maxInstances === "number" ? { maxInstances: record.maxInstances } : {}),
+    ...(typeof record.minInstances === "number" ? { minInstances: record.minInstances } : {}),
+    ...(typeof record.autoStart === "boolean" ? { autoStart: record.autoStart } : {}),
+    ...(typeof record.hidden === "boolean" ? { hidden: record.hidden } : {}),
+  }
 }
 
 function toCatalogApp(app: DirectoryApp): SailApp {
@@ -33,7 +43,7 @@ function toCatalogApp(app: DirectoryApp): SailApp {
   const sail = sailHostManifest(app)
   const base: SailApp = {
     appId: app.appId,
-    title: app.title ?? app.appId,
+    title: app.title,
     icon,
     description: app.description,
     ...(typeof sail.maxInstances === "number" ? { maxInstances: sail.maxInstances } : {}),
@@ -55,9 +65,7 @@ function toCatalogApp(app: DirectoryApp): SailApp {
   return web
 }
 
-async function mergeApps(
-  contributors: Iterable<SailFdc3AppContributor>,
-): Promise<DirectoryApp[]> {
+async function mergeApps(contributors: Iterable<SailFdc3AppContributor>): Promise<DirectoryApp[]> {
   const byId = new Map<string, DirectoryApp>()
   for (const contributor of contributors) {
     for (const app of await contributor.returnApps()) {
