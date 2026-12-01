@@ -17,6 +17,9 @@ export {
   writeExtensionsJson,
 } from "./extensions-json.ts"
 export {
+  collectModuleEntries,
   createExtensionsJsonVitePlugin,
+  rewriteManifestForDist,
+  rewriteModuleExt,
   type CreateExtensionsJsonVitePluginOptions,
 } from "./vite-plugin.ts"

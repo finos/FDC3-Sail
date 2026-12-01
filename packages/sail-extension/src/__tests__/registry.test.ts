@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 import { SailExtensionRegistry } from "../registry"
 import type { SailExtensionManifest, SailExtensionStorage } from "../types"
 
@@ -49,13 +49,24 @@ describe("SailExtensionRegistry", () => {
       }),
     }
 
+    const disposed: string[] = []
     const registry = new SailExtensionRegistry({
       createStorage: () => memoryStorage(),
       fetchJson: url => Promise.resolve(manifests[url]),
       importModule: url => {
         if (url.endsWith("/a/activate.js")) {
           return Promise.resolve({
-            activate: () => ({ exports: { "cap.a": { from: "a" } } }),
+            activate: (ctx: { subscriptions: { push: (d: { dispose: () => void }) => void } }) => {
+              ctx.subscriptions.push({
+                dispose: () => {
+                  disposed.push("a-sub")
+                },
+              })
+              return { exports: { "cap.a": { from: "a" } } }
+            },
+            deactivate: () => {
+              disposed.push("a-deact")
+            },
           })
         }
         if (url.endsWith("/b/activate.js")) {
@@ -64,7 +75,9 @@ describe("SailExtensionRegistry", () => {
               expect(ctx.getExport("cap.a")).toEqual({ from: "a" })
               return { exports: { "cap.b": { from: "b" } } }
             },
-            deactivate: () => {},
+            deactivate: () => {
+              disposed.push("b-deact")
+            },
           })
         }
         return Promise.reject(new Error(`unexpected module ${url}`))
@@ -75,6 +88,7 @@ describe("SailExtensionRegistry", () => {
     expect(registry.getExport("cap.a")).toEqual({ from: "a" })
     expect(registry.getExport("cap.b")).toEqual({ from: "b" })
     await registry.disposeAll()
+    expect(disposed).toEqual(["b-deact", "a-sub", "a-deact"])
   })
 
   it("rejects invalid manifests and missing activate exports", async () => {
@@ -94,5 +108,138 @@ describe("SailExtensionRegistry", () => {
       createStorage: () => memoryStorage(),
     })
     expect(() => registry.registerExport("cap.x", 2)).toThrow(/Duplicate capability id/)
+  })
+
+  it("rejects missing activate(), undeclared export values, and already-loaded ids", async () => {
+    const registry = new SailExtensionRegistry({
+      createStorage: () => memoryStorage(),
+      fetchJson: () =>
+        Promise.resolve(
+          manifest({
+            id: "a",
+            activation: { module: "/a/activate.js" },
+            exports: { "cap.a": {} },
+          }),
+        ),
+      importModule: () => Promise.resolve({}),
+    })
+    await expect(registry.load(["https://x/a.json"])).rejects.toThrow(/does not export activate/)
+
+    const registry2 = new SailExtensionRegistry({
+      createStorage: () => memoryStorage(),
+      fetchJson: () =>
+        Promise.resolve(
+          manifest({
+            id: "a",
+            activation: { module: "/a/activate.js" },
+            exports: { "cap.a": {} },
+          }),
+        ),
+      importModule: () =>
+        Promise.resolve({
+          activate: () => ({ exports: {} }),
+        }),
+    })
+    await expect(registry2.load(["https://x/a.json"])).rejects.toThrow(
+      /declared export cap\.a but activate\(\) did not provide it/,
+    )
+
+    const registry3 = new SailExtensionRegistry({
+      createStorage: () => memoryStorage(),
+      fetchJson: () =>
+        Promise.resolve(
+          manifest({
+            id: "a",
+            activation: { module: "/a/activate.js" },
+          }),
+        ),
+      importModule: () =>
+        Promise.resolve({
+          activate: () => ({}),
+        }),
+    })
+    await registry3.load(["https://x/a.json"])
+    await expect(registry3.load(["https://x/a.json"])).rejects.toThrow(/already loaded/)
+  })
+
+  it("rejects missing dependencies, cycles, and duplicate capability providers", async () => {
+    const missingDep = new SailExtensionRegistry({
+      createStorage: () => memoryStorage(),
+      fetchJson: () =>
+        Promise.resolve(
+          manifest({
+            id: "a",
+            extensionDependencies: ["cap.missing"],
+            activation: { module: "/a/activate.js" },
+          }),
+        ),
+      importModule: () =>
+        Promise.resolve({
+          activate: () => ({}),
+        }),
+    })
+    await expect(missingDep.load(["https://x/a.json"])).rejects.toThrow(/cycle or missing provider/)
+
+    const cycle = new SailExtensionRegistry({
+      createStorage: () => memoryStorage(),
+      fetchJson: url =>
+        Promise.resolve(
+          url.includes("a.json")
+            ? manifest({
+                id: "a",
+                extensionDependencies: ["cap.b"],
+                exports: { "cap.a": {} },
+                activation: { module: "/a/activate.js" },
+              })
+            : manifest({
+                id: "b",
+                extensionDependencies: ["cap.a"],
+                exports: { "cap.b": {} },
+                activation: { module: "/b/activate.js" },
+              }),
+        ),
+      importModule: () =>
+        Promise.resolve({
+          activate: () => ({ exports: { "cap.a": 1, "cap.b": 1 } }),
+        }),
+    })
+    await expect(cycle.load(["https://x/a.json", "https://x/b.json"])).rejects.toThrow(
+      /cycle or missing provider/,
+    )
+
+    const dup = new SailExtensionRegistry({
+      createStorage: () => memoryStorage(),
+      fetchJson: url =>
+        Promise.resolve(
+          url.includes("a.json")
+            ? manifest({
+                id: "a",
+                exports: { "cap.shared": {} },
+                activation: { module: "/a/activate.js" },
+              })
+            : manifest({
+                id: "b",
+                exports: { "cap.shared": {} },
+                activation: { module: "/b/activate.js" },
+              }),
+        ),
+      importModule: () => Promise.resolve({ activate: () => ({ exports: { "cap.shared": 1 } }) }),
+    })
+    await expect(dup.load(["https://x/a.json", "https://x/b.json"])).rejects.toThrow(
+      /Duplicate capability id/,
+    )
+  })
+
+  it("uses default fetchJson and surfaces non-OK responses", async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve({}) }),
+    )
+    vi.stubGlobal("fetch", fetchMock)
+    const registry = new SailExtensionRegistry({
+      createStorage: () => memoryStorage(),
+      importModule: () => Promise.resolve({ activate: () => ({}) }),
+    })
+    await expect(registry.load(["https://x/missing.json"])).rejects.toThrow(/Failed to fetch/)
+    vi.unstubAllGlobals()
   })
 })

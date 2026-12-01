@@ -29,6 +29,7 @@ export default defineConfig({
       "packages/sail-platform/vitest.config.ts",
       "packages/sail-platform-browser/vitest.config.ts",
       "packages/sail-extension/vitest.config.ts",
+      "packages/sail-extension-server/vitest.config.ts",
       "packages/sail-finance/vitest.config.ts",
       "packages/sail-one/vitest.config.ts",
       "packages/sail-conformance-harness/vitest.config.ts",

@@ -23,11 +23,13 @@ export type CreateExtensionsJsonVitePluginOptions = {
   seed?: StoredExtension[]
 }
 
-function rewriteModuleExt(modulePath: string): string {
+/** Rewrite activation/UI module paths from source extensions to built `.js` entries. */
+export function rewriteModuleExt(modulePath: string): string {
   return modulePath.replace(/\.(tsx|ts|jsx)$/, ".js")
 }
 
-function rewriteManifestForDist(manifest: SailExtensionManifest): SailExtensionManifest {
+/** Apply {@link rewriteModuleExt} to activation + contribution modules for `dist/`. */
+export function rewriteManifestForDist(manifest: SailExtensionManifest): SailExtensionManifest {
   const contributes: SailExtensionManifest["contributes"] = {}
   for (const [key, items] of Object.entries(manifest.contributes ?? {})) {
     contributes[key] = items.map(item => ({
@@ -42,7 +44,8 @@ function rewriteManifestForDist(manifest: SailExtensionManifest): SailExtensionM
   }
 }
 
-function collectModuleEntries(extensionsDir: string): { name: string; file: string }[] {
+/** Rollup input entries for every activation/UI module under `extensionsDir`. */
+export function collectModuleEntries(extensionsDir: string): { name: string; file: string }[] {
   const entries: { name: string; file: string }[] = []
   for (const d of discoverExtensions(extensionsDir)) {
     const modules = new Set<string>([d.manifest.activation.module])
