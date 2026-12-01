@@ -5,6 +5,7 @@ import {
   type SailPlatformBus,
   type SessionService,
 } from "@finos/sail-platform"
+import { createMessageCount, SAIL_DEMO_MESSAGE_COUNT } from "./api"
 import {
   DEMO_DEFAULT_SETTINGS,
   DEMO_EXTENSION_ID,
@@ -13,7 +14,8 @@ import {
 } from "./settings"
 
 /**
- * Log bus traffic (settings from extension storage).
+ * Log bus traffic (settings from extension storage) and publish a message-count
+ * capability for other extensions.
  */
 export async function activate(ctx: SailExtensionContext) {
   const bus = ctx.getExport<SailPlatformBus>(SAIL_PLATFORM_BUS)
@@ -24,6 +26,7 @@ export async function activate(ctx: SailExtensionContext) {
     )
   }
 
+  const messageCount = createMessageCount()
   let attached = false
   let unsubscribe: (() => void) | undefined
 
@@ -36,11 +39,6 @@ export async function activate(ctx: SailExtensionContext) {
     }
     attached = true
     unsubscribe = bus.subscribe(async (message, instanceId) => {
-      const settings =
-        (await ctx.storage.get<DemoSettings>(DEMO_SETTINGS_KEY)) ?? DEMO_DEFAULT_SETTINGS
-      if (!settings.enabled) {
-        return
-      }
       const type =
         message !== null && typeof message === "object" && "type" in message
           ? String((message as { type: unknown }).type)
@@ -48,7 +46,15 @@ export async function activate(ctx: SailExtensionContext) {
       if (type.startsWith("heartbeat")) {
         return
       }
-      console.info(`[${settings.label}] ${type} peer=${instanceId}`)
+
+      messageCount.increment()
+
+      const settings =
+        (await ctx.storage.get<DemoSettings>(DEMO_SETTINGS_KEY)) ?? DEMO_DEFAULT_SETTINGS
+      if (!settings.enabled) {
+        return
+      }
+      console.info(`[${settings.label}] ${type} peer=${instanceId} n=${messageCount.getCount()}`)
     })
   }
 
@@ -61,5 +67,19 @@ export async function activate(ctx: SailExtensionContext) {
       attached = false
     },
   })
-  return {}
+
+  return {
+    exports: {
+      [SAIL_DEMO_MESSAGE_COUNT]: messageCount,
+    },
+  }
+}
+
+/**
+ * Optional. Host calls this after disposing `ctx.subscriptions` (e.g. on unload).
+ * Prefer putting listener teardown in subscriptions; use deactivate for anything
+ * that is not a disposable registered during activate.
+ */
+export function deactivate() {
+  console.info(`[${DEMO_EXTENSION_ID}] deactivated`)
 }

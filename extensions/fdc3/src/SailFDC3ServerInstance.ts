@@ -63,17 +63,22 @@ export class SailFDC3ServerInstance extends AbstractFDC3ServerInstance {
   constructor(options: SailFDC3ServerInstanceOptions) {
     const openTimeout = 10_000
     const intentTimeout = 20_000
+    // BroadcastHandler must run before OpenHandler: on addContextListener during
+    // open-with-context, OpenHandler posts broadcastEvent while BroadcastHandler
+    // posts addContextListenerResponse. The proxy only registers the listener
+    // after the response — if broadcastEvent is sent first, context is dropped
+    // (AOpensBWithContext*). Match sail-v2-web / headless-agent test order.
     const handlersByVersion: HandlersByVersion = {
       "2.2": [
-        new OpenHandlerV2(openTimeout),
         new BroadcastHandlerV2(),
         new IntentHandlerV2(intentTimeout),
+        new OpenHandlerV2(openTimeout),
         new HeartbeatHandlerV2(openTimeout / 10, openTimeout / 2, openTimeout),
       ],
       "3.0": [
-        new OpenHandlerV3(openTimeout),
         new BroadcastHandlerV3(),
         new IntentHandlerV3(intentTimeout),
+        new OpenHandlerV3(openTimeout),
         new HeartbeatHandlerV3(openTimeout / 10, openTimeout / 2, openTimeout),
       ],
     }

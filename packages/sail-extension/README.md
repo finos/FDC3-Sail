@@ -3,6 +3,10 @@
 Isomorphic contract for Sail Desktop Agent extensions. No Node APIs, no host
 imports. Node / Vite host tooling lives in `@finos/sail-extension-server`.
 
+**New to extensions?** See [Writing a Sail extension](./TUTORIAL.md) — a
+step-by-step rebuild of [`extensions/demo`](../../extensions/demo) (manifest,
+`activate`, config UI, host registration).
+
 ## Manifest (`sail.extension.json`)
 
 Host entry is the manifest URL. Validate against

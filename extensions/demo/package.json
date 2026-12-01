@@ -3,10 +3,11 @@
   "version": "0.0.0",
   "type": "module",
   "private": true,
-  "description": "Message Log",
+  "description": "Message Log — bus logging + sail.demo.messageCount export",
   "license": "Apache-2.0",
   "exports": {
     ".": "./src/index.ts",
+    "./api": "./src/api.ts",
     "./activate": "./src/activate.ts",
     "./ui": "./src/ui.tsx"
   },
