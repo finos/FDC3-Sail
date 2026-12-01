@@ -16,7 +16,7 @@ import {
  * open Conformance1 via `?appId=`, click Run, scrape `#mocha`.
  *
  * Env:
- * - `CONFORMANCE_HOST` = sail-one | sail-finance | sail-v2-web
+ * - `CONFORMANCE_HOST` = sail-one | sail-finance
  * - `CONFORMANCE_FDC3_VERSION` = 2.2 | 3.0
  *
  * Toolbox: both versions start `@robmoffat/fdc3-conformance` locally on :3001.

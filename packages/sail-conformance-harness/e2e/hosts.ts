@@ -5,7 +5,7 @@
  * on :3001 (HTTP). Suite App Directory URLs live here — not in DA packages.
  */
 
-export type ConformanceHostId = "sail-one" | "sail-finance" | "sail-v2-web"
+export type ConformanceHostId = "sail-one" | "sail-finance"
 export type ConformanceFdc3Version = "2.2" | "3.0"
 
 /** Shared App Directory URL for the local toolbox process on :3001. */
@@ -44,7 +44,6 @@ export type ConformanceHostConfig = {
 const DEFAULT_HOST_URLS: Record<ConformanceHostId, string> = {
   "sail-one": "http://localhost:8090",
   "sail-finance": "http://localhost:3000",
-  "sail-v2-web": "http://localhost:8090",
 }
 
 /** Resolve host URL; `CONFORMANCE_HOST_URL` or `CONFORMANCE_HOST_PORT` override the default. */
@@ -70,8 +69,8 @@ export const CONFORMANCE_HOSTS: Record<ConformanceHostId, ConformanceHostConfig>
     buildWorkspaces: [
       "@finos/sail-env",
       "@finos/sail-headless-agent",
-      "@finos/sail-browser-agent",
       "@finos/sail-platform",
+      "@finos/sail-platform-browser",
       "@finos/sail-extension",
     ],
   },
@@ -82,23 +81,17 @@ export const CONFORMANCE_HOSTS: Record<ConformanceHostId, ConformanceHostConfig>
     buildWorkspaces: [
       "@finos/sail-env",
       "@finos/sail-headless-agent",
-      "@finos/sail-browser-agent",
       "@finos/sail-platform",
+      "@finos/sail-platform-browser",
       "@finos/sail-extension",
     ],
-  },
-  "sail-v2-web": {
-    id: "sail-v2-web",
-    url: resolveHostUrl("sail-v2-web"),
-    workspace: "@finos/fdc3-sail-web",
-    buildWorkspaces: ["@finos/sail-env", "@finos/sail-headless-agent"],
   },
 }
 
 export function resolveConformanceHostId(
   raw: string | undefined = process.env.CONFORMANCE_HOST,
 ): ConformanceHostId {
-  if (raw === "sail-one" || raw === "sail-finance" || raw === "sail-v2-web") {
+  if (raw === "sail-one" || raw === "sail-finance") {
     return raw
   }
   // Default keeps local debugging against finance (port 3000) when unset.
