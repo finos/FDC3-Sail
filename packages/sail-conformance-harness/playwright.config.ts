@@ -4,7 +4,7 @@ import {
   buildHostCommand,
   CONFORMANCE_HOSTS,
   hostProcessEnv,
-  LOCAL_CONFORMANCE_DIRECTORY_URL,
+  resolveConformanceDirectoryUrl,
   resolveConformanceFdc3Version,
   resolveConformanceHostId,
   startHostCommand,
@@ -30,10 +30,12 @@ const host = CONFORMANCE_HOSTS[hostId]
 const buildCmd = buildHostCommand(host)
 const hostCmd = `${buildCmd} && ${startHostCommand(host, fdc3Version)}`
 
+const directoryUrl = resolveConformanceDirectoryUrl(fdc3Version)
+
 const webServers: NonNullable<PlaywrightTestConfig["webServer"]> = [
   {
     command: startLocalToolboxCommand(fdc3Version),
-    url: LOCAL_CONFORMANCE_DIRECTORY_URL,
+    url: directoryUrl,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
     stdout: "pipe",
