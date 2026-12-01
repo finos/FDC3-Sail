@@ -15,13 +15,7 @@ import { fileURLToPath } from "node:url"
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const vitestLcov = path.join(repoRoot, "coverage", "lcov.info")
-const cucumberLcov = path.join(
-  repoRoot,
-  "packages",
-  "sail-headless-agent",
-  "coverage",
-  "lcov.info",
-)
+const cucumberLcov = path.join(repoRoot, "packages", "sail-headless-agent", "coverage", "lcov.info")
 const outLcov = path.join(repoRoot, "coverage", "lcov.info")
 const cucumberPrefix = "packages/sail-headless-agent/"
 
