@@ -6,6 +6,7 @@ import {
   type SailUserStorage,
   type SailWebApp,
 } from "@finos/sail-platform"
+import { publicAsset } from "../public-asset"
 
 export type TabDetail = {
   id: string
@@ -62,17 +63,17 @@ const STATE_KEY = "config"
 const DEFAULT_TABS: TabDetail[] = [
   {
     id: "One",
-    icon: "/icons/tabs/noun-airplane-3707662.svg",
+    icon: publicAsset("icons/tabs/noun-airplane-3707662.svg"),
     background: "#0061F2",
   },
   {
     id: "Two",
-    icon: "/icons/tabs/noun-camera-3707659.svg",
+    icon: publicAsset("icons/tabs/noun-camera-3707659.svg"),
     background: "#FF5A1F",
   },
   {
     id: "Three",
-    icon: "/icons/tabs/noun-console-3707664.svg",
+    icon: publicAsset("icons/tabs/noun-console-3707664.svg"),
     background: "#00A86B",
   },
 ]
@@ -89,9 +90,17 @@ const LEGACY_TAB_BACKGROUNDS: Record<string, string> = {
 
 /** Number glyphs were position-looking defaults, not titles — migrate away. */
 const LEGACY_TAB_ICONS: Record<string, string> = {
-  "/icons/tabs/one.svg": "/icons/tabs/noun-airplane-3707662.svg",
-  "/icons/tabs/two.svg": "/icons/tabs/noun-camera-3707659.svg",
-  "/icons/tabs/three.svg": "/icons/tabs/noun-console-3707664.svg",
+  "/icons/tabs/one.svg": publicAsset("icons/tabs/noun-airplane-3707662.svg"),
+  "/icons/tabs/two.svg": publicAsset("icons/tabs/noun-camera-3707659.svg"),
+  "/icons/tabs/three.svg": publicAsset("icons/tabs/noun-console-3707664.svg"),
+}
+
+/** Root-absolute public paths from older builds / local `/` sessions. */
+function migratePublicIcon(icon: string): string {
+  if (icon.startsWith("/icons/")) {
+    return publicAsset(icon)
+  }
+  return icon
 }
 
 function migrateTabColors(tabs: TabDetail[]): TabDetail[] {
@@ -101,7 +110,7 @@ function migrateTabColors(tabs: TabDetail[]): TabDetail[] {
     return {
       ...tab,
       background: nextBg ?? tab.background,
-      icon: nextIcon ?? tab.icon,
+      icon: migratePublicIcon(nextIcon ?? tab.icon),
     }
   })
 }

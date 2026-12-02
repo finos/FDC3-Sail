@@ -51,7 +51,7 @@ describe("PlatformClientState", () => {
         tabs: [
           {
             id: "Saved",
-            icon: "/icons/tabs/noun-airplane-3707662.svg",
+            icon: `${import.meta.env.BASE_URL}icons/tabs/noun-airplane-3707662.svg`,
             background: "#0061F2",
           },
         ],

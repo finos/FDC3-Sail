@@ -1,10 +1,11 @@
 import { LayoutGrid, Settings as SettingsIcon } from "lucide-react"
+import { publicAsset } from "../public-asset"
 import styles from "./styles.module.css"
 
 export const Logo = ({ tone = "light" }: { tone?: "light" | "dark" }) => {
   return (
     <div className={`${styles.logo} ${tone === "dark" ? styles.logoOnDark : ""}`}>
-      <img src="/icons/logo/logo.svg" className={styles.logoImage} alt="" />
+      <img src={publicAsset("icons/logo/logo.svg")} className={styles.logoImage} alt="" />
       <p className={styles.logoTextThin}>FINOS</p>
       <p className={styles.logoTextBold}>Sail</p>
     </div>
