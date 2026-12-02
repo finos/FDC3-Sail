@@ -1,11 +1,12 @@
 import { useEffect, useState, type DragEvent } from "react"
 import { GripVertical, Pipette } from "lucide-react"
 import { getClientState, type TabDetail } from "../state"
+import { publicAsset } from "../public-asset"
 import styles from "./styles.module.css"
 import { DeleteButton } from "./delete-button"
 import { AddButton } from "./add-button"
 
-const ICON_PATH = "/icons/tabs/"
+const ICON_PATH = publicAsset("icons/tabs/")
 
 const BUILT_IN_TABS: string[] = [
   "noun-airplane-3707662.svg",

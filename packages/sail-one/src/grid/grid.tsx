@@ -3,13 +3,8 @@ import { useLayoutEffect, useRef, type MutableRefObject } from "react"
 import { GridStack, type GridItemHTMLElement } from "gridstack"
 import "gridstack/dist/gridstack.css"
 import styles from "./styles.module.css"
-import {
-  AppInstanceState,
-  type AppPanel,
-  type ClientState,
-  getAppState,
-  getServerState,
-} from "../state"
+import { type AppPanel, type ClientState, getAppState, getSession } from "../state"
+import { AppBarSlot } from "../extensions/AppBarSlot"
 import { findEmptyArea } from "./find-empty-area"
 import { setupTabDropTargets } from "./setup-tab-drop-targets"
 
@@ -23,6 +18,8 @@ const gridOptions = {
   acceptWidgets: true,
   margin: 4,
   cellHeight: "70px",
+  // Iframe content eats hover, so autohide never reveals handles — keep them on.
+  alwaysShowResizeHandle: true,
   resizable: {
     handles: "e, se, s, sw, w",
   },
@@ -51,7 +48,7 @@ export function Grids({ cs, onOpenApp }: GridsProps) {
         <div className={styles.emptyState}>
           <h2 className={styles.emptyTitle}>No apps open</h2>
           <p className={styles.emptyCopy}>
-            Open an app from the directory to start working in this channel.
+            Open an app from the directory to start working in this tab.
           </p>
           <button type="button" className={styles.emptyButton} onClick={onOpenApp}>
             Apps
@@ -132,9 +129,7 @@ function TabGrid({
       }
 
       grid.removeWidget(element, false, false)
-      void cs.updatePanel(updated).then(() => {
-        void getServerState().setUserChannel(updated.panelId, targetTabId)
-      })
+      void cs.updatePanel(updated)
     }
 
     const setResizing = (resizing: boolean) => {
@@ -170,9 +165,11 @@ function TabGrid({
     })
     grid.on("removed", (_event, items) => {
       items.forEach(item => {
-        if (item.id) {
-          void cs.removePanel(item.id)
+        const panelId = item.id
+        if (typeof panelId !== "string") {
+          return
         }
+        void closePanel(panelId)
       })
     })
 
@@ -268,12 +265,8 @@ function PanelContent({ panel, cs }: { panel: AppPanel; cs: ClientState }) {
           <p className={styles.contentTitleText}>
             <span className={styles.contentTitleTextSpan}>{panel.title}</span>
           </p>
-          <AppStateIcon instanceId={panel.panelId} />
-          <CloseIcon
-            action={() => {
-              void cs.removePanel(panel.panelId)
-            }}
-          />
+          <AppBarSlot instanceId={panel.panelId} />
+          <CloseIcon action={() => void closePanel(panel.panelId)} />
         </div>
         <div className={styles.resizeBaffle} />
         <div className={styles.contentBody}>
@@ -297,33 +290,9 @@ function PanelContent({ panel, cs }: { panel: AppPanel; cs: ClientState }) {
   )
 }
 
-function AppStateIcon({ instanceId }: { instanceId: string }) {
-  const iconBase = "/icons/app-state/"
-  const state = getServerState().getAppInstanceState(instanceId)
-
-  function symbolForState(state: AppInstanceState | undefined): [string, string] | null {
-    switch (state) {
-      case AppInstanceState.Connected:
-        return [iconBase + "connected.svg", "Connected to FDC3"]
-      case AppInstanceState.Pending:
-        return [iconBase + "pending.svg", "Pending"]
-      case AppInstanceState.Terminated:
-        return [iconBase + "terminated.svg", "Terminated"]
-      default:
-        // Hide Unknown — a "?" looks like help and adds little signal.
-        // "Not Responding" has no equivalent on the current agent surface;
-        // not-responding.svg is retained for when heartbeat health is exposed.
-        return null
-    }
-  }
-
-  const symbol = symbolForState(state)
-  if (!symbol) {
-    return null
-  }
-
-  const [src, title] = symbol
-  return <img src={src} className={styles.contentTitleIcon} title={title} />
+/** Tear down session app + panel chrome. */
+async function closePanel(panelId: string): Promise<void> {
+  await getSession().closeApp(panelId)
 }
 
 function CloseIcon({ action }: { action: () => void }) {

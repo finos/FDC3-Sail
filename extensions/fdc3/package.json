@@ -1,0 +1,38 @@
+{
+  "name": "@finos/sail-extension-fdc3",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Sail FDC3 Desktop Agent extension (headless-agent + platform session/bus)",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/finos/FDC3-Sail",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/finos/FDC3-Sail.git",
+    "directory": "extensions/fdc3"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./api": "./src/api.ts",
+    "./activate": "./src/activate.ts",
+    "./ui-hidden": "./src/ui-hidden.ts",
+    "./ui-intent-resolver": "./src/ui-intent-resolver.ts",
+    "./ui-app-bar-connection": "./src/ui-app-bar-connection.ts"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "clean": "rimraf dist",
+    "dev": "sail-extension-server --port 9101",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@finos/fdc3-context-v2": "npm:@finos/fdc3-context@2.2.3",
+    "@finos/fdc3-standard-v2": "npm:@finos/fdc3-standard@2.2.3",
+    "@finos/sail-extension": "*",
+    "@finos/sail-headless-agent": "*",
+    "@finos/sail-platform": "*"
+  },
+  "devDependencies": {
+    "@finos/sail-extension-server": "*"
+  }
+}

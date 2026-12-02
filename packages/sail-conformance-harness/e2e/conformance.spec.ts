@@ -119,14 +119,6 @@ test(`FDC3 ${fdc3Version} conformance on ${hostId}`, async ({ page }) => {
     )
   }
 
-  // sail-v2 welcome splash sits above panels and steals clicks — dismiss only on that host.
-  if (hostId === "sail-v2-web") {
-    const splashClose = page.getByRole("button", { name: "Close" })
-    if (await splashClose.isVisible().catch(() => false)) {
-      await splashClose.click()
-    }
-  }
-
   const frame = page.frameLocator(CONFORMANCE_IFRAME)
   await frame.locator("#testSuite option").first().waitFor({ state: "attached", timeout: 120_000 })
   await frame.locator("#testSuite").selectOption({ label: "All" })
@@ -138,12 +130,7 @@ test(`FDC3 ${fdc3Version} conformance on ${hostId}`, async ({ page }) => {
   const hooked = await installMochaEndHook(mochaFrame)
   expect(hooked, "mocha.run end hook installed in conformance iframe").toBe(true)
 
-  if (hostId === "sail-v2-web") {
-    // Host chrome must not block the in-iframe Run control.
-    await frame.locator("#runButton").click({ force: true })
-  } else {
-    await frame.locator("#runButton").click()
-  }
+  await frame.locator("#runButton").click()
 
   const outcome = await awaitMochaResult(page).catch(async (error: unknown) => {
     await page.screenshot({

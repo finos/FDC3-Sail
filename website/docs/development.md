@@ -154,10 +154,10 @@ Run coverage locally:
 
 ```bash
 npm run build
-npm test -- --run --coverage   # summary in the terminal, full report in coverage/
+npm run coverage   # Vitest + Cucumber, then merge into coverage/lcov.info
 ```
 
-The Vitest coverage report does not yet include `sail-headless-agent` (tested by Cucumber) or `sail-conformance-harness` (a test suite itself).
+`npm run coverage` (and CI) merge Vitest’s LCOV with Cucumber/c8 coverage from `@finos/sail-headless-agent` via `scripts/merge-coverage.mjs`. The Vitest threshold floor still applies only to the Vitest-visible tree; Codecov receives the combined report.
 
 ### Building
 

@@ -13,6 +13,11 @@ build
 
 # Docusaurus generated cache (regenerated on start/build; see `docusaurus clear`)
 website/.docusaurus
+# Built host shells copied into the docs site (see website/scripts/prepare-shells.mjs)
+website/static/sail-finance/
+website/static/sail-one/
+packages/sail-finance/dist-docs/
+packages/sail-one/dist-docs/
 .cache-loader
 FDC3-Sail.pem
 *.tsbuildinfo
@@ -29,6 +34,11 @@ packages/sail-headless-agent/coverage/
 packages/sail-headless-agent/.nyc_output/
 
 packages/sail-finance/playwright-report/index.html
+
+# Host-local extension enablement (auto-seeded; not per-user)
+packages/sail-one/extensions.json
+packages/sail-finance/extensions.json
+packages/sail-v2-web/extensions.json
 
 # Conformance harness Playwright output
 packages/sail-conformance-harness/artifacts/

@@ -5,12 +5,28 @@
  * on :3001 (HTTP). Suite App Directory URLs live here — not in DA packages.
  */
 
-export type ConformanceHostId = "sail-one" | "sail-finance" | "sail-v2-web"
+export type ConformanceHostId = "sail-one" | "sail-finance"
 export type ConformanceFdc3Version = "2.2" | "3.0"
 
 /** Shared App Directory URL for the local toolbox process on :3001. */
 export const LOCAL_CONFORMANCE_DIRECTORY_URL =
   "http://localhost:3001/directories/localhost-conformance.json"
+
+/** Port the local toolbox listens on (from directory URL, or `CONFORMANCE_TOOLBOX_PORT`). */
+export function resolveLocalToolboxPort(version: ConformanceFdc3Version): number {
+  if (process.env.CONFORMANCE_TOOLBOX_PORT) {
+    return Number(process.env.CONFORMANCE_TOOLBOX_PORT)
+  }
+  try {
+    const port = Number(new URL(resolveConformanceDirectoryUrl(version)).port)
+    if (Number.isInteger(port) && port > 0) {
+      return port
+    }
+  } catch {
+    // fall through
+  }
+  return 3001
+}
 
 export type ConformanceHostConfig = {
   id: ConformanceHostId
@@ -25,36 +41,57 @@ export type ConformanceHostConfig = {
   buildWorkspaces: string[]
 }
 
+const DEFAULT_HOST_URLS: Record<ConformanceHostId, string> = {
+  "sail-one": "http://localhost:8090",
+  "sail-finance": "http://localhost:3000",
+}
+
+/** Resolve host URL; `CONFORMANCE_HOST_URL` or `CONFORMANCE_HOST_PORT` override the default. */
+export function resolveHostUrl(hostId: ConformanceHostId): string {
+  if (process.env.CONFORMANCE_HOST_URL) {
+    return process.env.CONFORMANCE_HOST_URL
+  }
+  const defaults = DEFAULT_HOST_URLS[hostId]
+  const port = process.env.CONFORMANCE_HOST_PORT
+  if (!port) {
+    return defaults
+  }
+  const url = new URL(defaults)
+  url.port = port
+  return url.origin
+}
+
 export const CONFORMANCE_HOSTS: Record<ConformanceHostId, ConformanceHostConfig> = {
   "sail-one": {
     id: "sail-one",
-    url: "http://localhost:8090",
+    url: resolveHostUrl("sail-one"),
     workspace: "@finos/sail-one",
-    buildWorkspaces: ["@finos/sail-env", "@finos/sail-headless-agent", "@finos/sail-browser-agent"],
+    buildWorkspaces: [
+      "@finos/sail-env",
+      "@finos/sail-headless-agent",
+      "@finos/sail-platform",
+      "@finos/sail-platform-browser",
+      "@finos/sail-extension",
+    ],
   },
   "sail-finance": {
     id: "sail-finance",
-    url: "http://localhost:3000",
+    url: resolveHostUrl("sail-finance"),
     workspace: "@finos/sail-finance",
     buildWorkspaces: [
       "@finos/sail-env",
       "@finos/sail-headless-agent",
-      "@finos/sail-browser-agent",
       "@finos/sail-platform",
+      "@finos/sail-platform-browser",
+      "@finos/sail-extension",
     ],
-  },
-  "sail-v2-web": {
-    id: "sail-v2-web",
-    url: "http://localhost:8090",
-    workspace: "@finos/fdc3-sail-web",
-    buildWorkspaces: ["@finos/sail-env", "@finos/sail-headless-agent"],
   },
 }
 
 export function resolveConformanceHostId(
   raw: string | undefined = process.env.CONFORMANCE_HOST,
 ): ConformanceHostId {
-  if (raw === "sail-one" || raw === "sail-finance" || raw === "sail-v2-web") {
+  if (raw === "sail-one" || raw === "sail-finance") {
     return raw
   }
   // Default keeps local debugging against finance (port 3000) when unset.
@@ -107,12 +144,16 @@ export function startHostCommand(
   const envPrefix = Object.entries(env)
     .map(([k, v]) => `${k}=${shellQuote(v)}`)
     .join(" ")
-  return `${envPrefix} npm run dev -w ${host.workspace} --prefix ../..`
+  const port = process.env.CONFORMANCE_HOST_PORT
+  const portArgs = port ? ` -- --port ${shellQuote(port)} --strictPort` : ""
+  return `${envPrefix} npm run dev -w ${host.workspace} --prefix ../..${portArgs}`
 }
 
 /** Start the local `@robmoffat/fdc3-conformance` toolbox for the matrix cell. */
 export function startLocalToolboxCommand(version: ConformanceFdc3Version): string {
-  return `npx --yes ${resolveLocalToolboxPackage(version)}`
+  const port = resolveLocalToolboxPort(version)
+  // Rewrites AppD absolute localhost:3001 URLs to the listen port (see start-local-toolbox.mjs).
+  return `PORT=${port} node e2e/start-local-toolbox.mjs ${version}`
 }
 
 function shellQuote(value: string): string {

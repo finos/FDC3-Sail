@@ -1,15 +1,8 @@
-import type { AppMetadata } from "@finos/fdc3-standard-v3"
-import type { DirectoryApp } from "@finos/sail-browser-agent"
+import type { SailApp } from "@finos/sail-platform"
+import { publicAsset } from "../public-asset"
 
-export const DEFAULT_ICON = "/icons/control/choose-app.svg"
+export const DEFAULT_ICON = publicAsset("icons/control/choose-app.svg")
 
-export function getIcon(a: DirectoryApp | AppMetadata | undefined): string {
-  if (a) {
-    const icons = a.icons ?? []
-    if (icons.length > 0) {
-      return icons[0]!.src
-    }
-  }
-
-  return DEFAULT_ICON
+export function getIcon(a: SailApp | undefined): string {
+  return a?.icon || DEFAULT_ICON
 }

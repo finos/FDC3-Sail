@@ -1,0 +1,6 @@
+# SPA fallback for the finance shell (client-side routes under /sail-finance/).
+/sail-finance/*  /sail-finance/index.html  200
+
+# sail-one MPA entry (also covered by static/sail-one/index.html redirect).
+/sail-one /sail-one/html/index.html  200
+/sail-one/ /sail-one/html/index.html  200

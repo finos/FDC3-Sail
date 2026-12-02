@@ -1,0 +1,53 @@
+{
+  "$schema": "../../packages/sail-extension/sail.extension.schema.json",
+  "id": "sail.fdc3",
+  "title": "FDC3 Desktop Agent",
+  "version": "0.0.1",
+  "description": "Sail FDC3 extension; exports the middleware-wrapped DA instance, intent resolver, middleware registration, app contributions, and user channels API.",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/finos/FDC3-Sail",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/finos/FDC3-Sail.git",
+    "directory": "extensions/fdc3"
+  },
+  "activation": {
+    "module": "./src/activate.ts"
+  },
+  "extensionDependencies": ["sail.platform.bus", "sail.platform.session", "sail.platform.catalog"],
+  "exports": {
+    "sail.fdc3.instance": {
+      "description": "Middleware-wrapped FDC3ServerInstance (ready after the platform session is created)"
+    },
+    "sail.fdc3.intentResolver": {
+      "description": "Host intent-resolver UI methods (onRequest / select / cancel)"
+    },
+    "sail.fdc3.registerMiddleware": {
+      "description": "Register receive/post middleware on the Desktop Agent"
+    },
+    "sail.fdc3.appContribution": {
+      "description": "App contributor registry (registerSource / unregisterSource; returnApps)"
+    },
+    "sail.fdc3.channels": {
+      "description": "User-channel catalog (persisted) and per-app membership on the active session"
+    }
+  },
+  "contributes": {
+    "sail.ui.hidden": [
+      {
+        "title": "WCP MessagePort edge",
+        "module": "./src/ui-hidden.ts"
+      },
+      {
+        "title": "Intent resolver",
+        "module": "./src/ui-intent-resolver.ts"
+      }
+    ],
+    "sail.ui.app.bar": [
+      {
+        "title": "FDC3 connection",
+        "module": "./src/ui-app-bar-connection.ts"
+      }
+    ]
+  }
+}
