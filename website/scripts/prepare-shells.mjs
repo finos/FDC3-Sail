@@ -45,6 +45,14 @@ function run(command, args, env = {}) {
   }
 }
 
+if (!skipBuild) {
+  // Cold CI/Netlify only runs the docs workspace build; package `exports` point
+  // at `dist/`. Reuse the root build rather than maintaining a prereq list.
+  // Shells are built again below with SAIL_PUBLIC_BASE / SAIL_OUT_DIR.
+  console.log("Building workspace packages (npm run build)")
+  run("npm", ["run", "build"])
+}
+
 for (const shell of shells) {
   const packageRoot = path.join(repoRoot, shell.packageDir)
   const built = path.join(packageRoot, outDirName)
