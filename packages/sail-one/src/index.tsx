@@ -1,8 +1,13 @@
 import "./styles/global.css"
 import { Frame } from "./frame/frame"
 import { createRoot } from "react-dom/client"
-import { resolveDeepLinkAppId, resolveSoleFdc3Directory } from "@finos/sail-env"
-import { AppHosting, getClientState, getServerState, bindClientStateToHost } from "./state"
+import {
+  AppHosting,
+  getClientState,
+  getServerState,
+  bindClientStateToHost,
+  hostParams,
+} from "./state"
 import { useSailState } from "./state/use-sail-state"
 
 function App() {
@@ -14,18 +19,6 @@ function sleep(ms: number): Promise<void> {
   return new Promise(resolve => {
     setTimeout(resolve, ms)
   })
-}
-
-async function ensureSoleFdc3Directory(): Promise<void> {
-  const url = resolveSoleFdc3Directory({
-    search: window.location.search,
-    viteDirectoryUrl: import.meta.env.VITE_FDC3_DIRECTORY_URL,
-  })
-  if (!url) {
-    return
-  }
-  // Sole directory so findIntent counts match the injected AppD only.
-  await getClientState().setDirectories([{ label: "App Directory", url, active: true }])
 }
 
 async function waitForDirectoryApp(appId: string, timeoutMs = 60_000): Promise<void> {
@@ -58,7 +51,6 @@ async function bootstrap(): Promise<void> {
   // Desktop Agent would be seeded with default channels and then immediately
   // restarted when the persisted set arrived.
   await getClientState().load()
-  await ensureSoleFdc3Directory()
 
   const container = document.getElementById("app")
   const root = createRoot(container!)
@@ -67,7 +59,7 @@ async function bootstrap(): Promise<void> {
   bindClientStateToHost()
   await getServerState().registerDesktopAgent(getClientState().createArgs())
 
-  const deepLinkAppId = resolveDeepLinkAppId(window.location.search)
+  const { deepLinkAppId } = hostParams()
   if (deepLinkAppId) {
     try {
       await openDeepLinkApp(deepLinkAppId)

@@ -8,13 +8,20 @@ import {
   type PopupCloseWatcher,
   type WebAppDetails,
 } from "@finos/sail-browser-agent"
-import { isAutoResolve, SAIL_MAX_FDC3_VERSION } from "@finos/sail-env"
+import { SAIL_MAX_FDC3_VERSION } from "@finos/sail-env"
 import type { BrowserTypes } from "@finos/fdc3-schema-v3"
 import type { AppIdentifier, AppMetadata } from "@finos/fdc3-standard-v3"
 import type { SailClientStateArgs, TabDetail } from "./client-state"
 import { AppHosting } from "./default-app-state"
 import { resolveSailForceNewWindow } from "./force-new-window"
 import { getAppState, getClientState } from "./index"
+
+export interface SailHostOptions {
+  /** Load only this App Directory, in place of the user's saved list (conformance runs). */
+  soleDirectory?: string
+  /** Resolve intents with no UI (headless and conformance runs). */
+  autoResolve?: boolean
+}
 
 /**
  * Lifecycle of an app instance as far as the Sail shell is concerned.
@@ -146,7 +153,10 @@ function tabsToChannels(tabs: TabDetail[]): BrowserTypes.Channel[] {
   }))
 }
 
-function activeDirectoryUrls(args: SailClientStateArgs): string[] {
+function activeDirectoryUrls(args: SailClientStateArgs, soleDirectory?: string): string[] {
+  if (soleDirectory) {
+    return [soleDirectory]
+  }
   return args.directories.filter(url => url.startsWith("http://") || url.startsWith("https://"))
 }
 
@@ -174,6 +184,8 @@ export class SailHost implements ServerState {
   private lastCustomAppsKey: string | null = null
 
   private unsubscribes: (() => void)[] = []
+
+  constructor(private readonly options: SailHostOptions = {}) {}
   /** Detects 2.2 mock `window.close()` so Chrome does not keep a Connected zombie. */
   private popupWatcher: PopupCloseWatcher = createPopupCloseWatcher({
     onPopupClosed: instanceId => {
@@ -196,7 +208,7 @@ export class SailHost implements ServerState {
   }
 
   private async startAgent(props: SailClientStateArgs): Promise<void> {
-    const autoResolve = isAutoResolve(import.meta.env.VITE_AUTO_RESOLVE)
+    const autoResolve = this.options.autoResolve ?? import.meta.env.VITE_AUTO_RESOLVE === "1"
     const agent = new SailDesktopAgent({
       appLauncher: this.createAppLauncher(),
       apps: props.customApps,
@@ -257,7 +269,7 @@ export class SailHost implements ServerState {
     this.lastCustomAppsKey = JSON.stringify(props.customApps)
     this.loadedDirectoryUrls = new Set()
 
-    await this.loadDirectories(activeDirectoryUrls(props))
+    await this.loadDirectories(activeDirectoryUrls(props, this.options.soleDirectory))
     this.notify()
   }
 
@@ -456,7 +468,7 @@ export class SailHost implements ServerState {
     }
 
     const nextChannelKey = channelIdKey(cs.channels)
-    const nextUrls = activeDirectoryUrls(cs)
+    const nextUrls = activeDirectoryUrls(cs, this.options.soleDirectory)
     const removedDirectory = [...this.loadedDirectoryUrls].some(url => !nextUrls.includes(url))
     const nextCustomAppsKey = JSON.stringify(cs.customApps)
     const customAppsChanged = nextCustomAppsKey !== this.lastCustomAppsKey
