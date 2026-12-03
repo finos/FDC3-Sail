@@ -6,12 +6,8 @@ import {
   SailDesktopAgent,
   type AppLauncher,
 } from "@finos/sail-browser-agent"
-import {
-  isAutoResolve,
-  resolveDeepLinkAppId,
-  resolveSoleFdc3Directory,
-  SAIL_MAX_FDC3_VERSION,
-} from "@finos/sail-env"
+import { SAIL_MAX_FDC3_VERSION } from "@finos/sail-env"
+import { readSailHostParams } from "@finos/sail-platform"
 import type { AppMetadata } from "@finos/fdc3"
 
 import { bootstrapDockviewPopoutShell, isDockviewPopoutShell } from "./utils/dockview-popout"
@@ -20,11 +16,6 @@ import "./index.css"
 import App from "./App"
 import { useWorkspaceStore } from "./stores/workspace-store"
 import { ChannelSelectorTestPage } from "./tests/ChannelSelectorTestPage"
-
-const FINOS_APP_DIRECTORY_URL = "https://directory.fdc3.finos.org/v2/apps"
-
-/** Local `@finos/fdc3-example-apps` App Directory (`npm run apps`). */
-const EXAMPLE_APPS_DIRECTORY_URL = "http://localhost:4005/static/generated/fdc3-example-apps.json"
 
 const isChannelSelectorE2e =
   new URLSearchParams(window.location.search).get("e2e") === "channel-selector"
@@ -62,12 +53,13 @@ if (isDockviewPopoutShell()) {
   // This ensures the agent is listening for WCP1Hello messages when getAgent() is called
   console.log("[Sail] Initializing FDC3 Desktop Agent")
 
-  const soleDirectoryUrl = resolveSoleFdc3Directory({
+  const params = readSailHostParams({
     search: window.location.search,
     viteDirectoryUrl: import.meta.env.VITE_FDC3_DIRECTORY_URL,
+    viteAutoResolve: import.meta.env.VITE_AUTO_RESOLVE,
+    dev: import.meta.env.DEV,
   })
-  const autoResolve = isAutoResolve(import.meta.env.VITE_AUTO_RESOLVE)
-  const deepLinkAppId = resolveDeepLinkAppId(window.location.search)
+  const { appDirectories, autoResolve, deepLinkAppId, soleDirectory } = params
 
   /** Assigned after construction so the popup watcher can disconnect instances. */
   let agent: SailDesktopAgent | null = null
@@ -179,9 +171,7 @@ if (isDockviewPopoutShell()) {
 
   agent = new SailDesktopAgent({
     appLauncher,
-    appDirectories: soleDirectoryUrl
-      ? [soleDirectoryUrl]
-      : [FINOS_APP_DIRECTORY_URL, EXAMPLE_APPS_DIRECTORY_URL],
+    appDirectories,
     implementationMetadata: {
       fdc3Version: SAIL_MAX_FDC3_VERSION,
     },
@@ -200,7 +190,7 @@ if (isDockviewPopoutShell()) {
 
   console.log("[Sail] FDC3 Browser Desktop Agent started and listening for connections", {
     maxFdc3Version: SAIL_MAX_FDC3_VERSION,
-    soleDirectoryUrl,
+    soleDirectoryUrl: soleDirectory,
     autoResolve,
   })
 

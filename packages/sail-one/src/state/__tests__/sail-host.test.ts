@@ -217,4 +217,17 @@ describe("SailHost", () => {
 
     vi.useRealTimers()
   })
+
+  it("loads only soleDirectory when configured, overriding saved directories without mutating them", async () => {
+    const fetchSpy = vi.fn(() => Promise.resolve(new Response(JSON.stringify({ apps: [] }))))
+    vi.stubGlobal("fetch", fetchSpy)
+
+    const host = new SailHost({ soleDirectory: "https://conformance.example/dir.json" })
+    const savedDirectories = ["https://saved.example/dir.json"]
+    await host.registerDesktopAgent(clientArgs({ directories: savedDirectories }))
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+    expect(fetchSpy).toHaveBeenCalledWith("https://conformance.example/dir.json")
+    expect(savedDirectories).toEqual(["https://saved.example/dir.json"])
+  })
 })
