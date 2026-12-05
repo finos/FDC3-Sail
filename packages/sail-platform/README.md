@@ -109,6 +109,14 @@ createWorkspaceStore({ storage: remote })
 | Package overview | [fdc3-sail.finos.org/docs/packages/platform/overview](https://fdc3-sail.finos.org/docs/packages/platform/overview) |
 | Desktop Agent integrator guide | [fdc3-sail.finos.org/docs/packages/browser-agent/integrator-guide](https://fdc3-sail.finos.org/docs/packages/browser-agent/integrator-guide) |
 
+## Key technologies
+
+- **TypeScript**
+- **Vite+** (`vp pack`) — library build, lint and format
+- **Vitest** — unit tests
+
+No runtime dependencies, no UI framework and no FDC3 dependency.
+
 ## License
 
 Copyright 2025 FINOS. Distributed under the Apache 2.0 License.

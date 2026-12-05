@@ -240,14 +240,21 @@ type: brief description
 
 ## Key Technologies
 
-- **TypeScript** - Type-safe JavaScript
-- **React 19** - UI framework
-- **Zustand** - State management
-- **Dockview** - Workspace layout management
-- **Tailwind CSS** - Styling
-- **Vite** - Build tool
-- **Vitest** - Testing framework
-- **Cucumber** - BDD testing for FDC3 compliance
+Sail packages don't share one stack. Every package is written in **TypeScript** and installed through npm workspaces, and most use **Vite+** (`vp`) to build, lint and format, with **Vitest** for unit tests. Beyond that, each package lists its own technologies in the **Key technologies** section of its README.
+
+| Package | Main technologies |
+|---------|-------------------|
+| [`@finos/sail-headless-agent`](https://github.com/finos/FDC3-Sail/tree/main/packages/sail-headless-agent#key-technologies) | FDC3 2.2 / 3.0 libraries, Cucumber, c8 |
+| [`@finos/sail-browser-agent`](https://github.com/finos/FDC3-Sail/tree/main/packages/sail-browser-agent#key-technologies) | FDC3 libraries, Vitest; no UI framework |
+| [`@finos/sail-platform`](https://github.com/finos/FDC3-Sail/tree/main/packages/sail-platform#key-technologies) | No runtime dependencies |
+| [`@finos/sail-env`](https://github.com/finos/FDC3-Sail/tree/main/packages/sail-env#key-technologies) | No runtime dependencies |
+| [`@finos/sail-theme`](https://github.com/finos/FDC3-Sail/tree/main/packages/sail-theme#key-technologies) | CSS custom properties, Tailwind theme |
+| [`@finos/sail-finance`](https://github.com/finos/FDC3-Sail/tree/main/packages/sail-finance#key-technologies) | React 19, Zustand, Dockview, Tailwind CSS, shadcn/ui, Playwright |
+| [`@finos/sail-one`](https://github.com/finos/FDC3-Sail/tree/main/packages/sail-one#key-technologies) | React 19, Gridstack, CSS Modules |
+| [`@finos/fdc3-sail-web`](https://github.com/finos/FDC3-Sail/tree/main/packages/sail-v2-web#key-technologies) | React 18, Express, Socket.IO, Gridstack |
+| [`@finos/sail-conformance-harness`](https://github.com/finos/FDC3-Sail/tree/main/packages/sail-conformance-harness#key-technologies) | React 19, FDC3 conformance toolbox, Playwright |
+
+When you add or remove a significant dependency, update that package's README.
 
 ## Dependency management
 
