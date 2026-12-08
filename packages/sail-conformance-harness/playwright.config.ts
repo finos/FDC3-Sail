@@ -4,7 +4,7 @@ import {
   buildHostCommand,
   CONFORMANCE_HOSTS,
   hostProcessEnv,
-  LOCAL_CONFORMANCE_DIRECTORY_URL,
+  resolveConformanceDirectoryUrl,
   resolveConformanceFdc3Version,
   resolveConformanceHostId,
   startHostCommand,
@@ -16,7 +16,7 @@ import {
  * open Conformance1 via `?appId=`, click Run, scrape `#mocha`.
  *
  * Env:
- * - `CONFORMANCE_HOST` = sail-one | sail-finance | sail-v2-web
+ * - `CONFORMANCE_HOST` = sail-one | sail-finance
  * - `CONFORMANCE_FDC3_VERSION` = 2.2 | 3.0
  *
  * Toolbox: both versions start `@robmoffat/fdc3-conformance` locally on :3001.
@@ -30,10 +30,12 @@ const host = CONFORMANCE_HOSTS[hostId]
 const buildCmd = buildHostCommand(host)
 const hostCmd = `${buildCmd} && ${startHostCommand(host, fdc3Version)}`
 
+const directoryUrl = resolveConformanceDirectoryUrl(fdc3Version)
+
 const webServers: NonNullable<PlaywrightTestConfig["webServer"]> = [
   {
     command: startLocalToolboxCommand(fdc3Version),
-    url: LOCAL_CONFORMANCE_DIRECTORY_URL,
+    url: directoryUrl,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
     stdout: "pipe",

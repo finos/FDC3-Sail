@@ -30,8 +30,17 @@ function HomepageHeader() {
           <Link className="button button--secondary button--lg" to="/docs/">
             Get Started
           </Link>
-          <Link className="button button--outline button--lg" to="/docs/packages/overview">
-            Packages
+          <Link
+            className="button button--outline button--lg"
+            href="pathname:///sail-finance/index.html"
+          >
+            Try Sail Finance
+          </Link>
+          <Link
+            className="button button--outline button--lg"
+            href="pathname:///sail-one/index.html"
+          >
+            Try Sail One
           </Link>
         </div>
       </div>

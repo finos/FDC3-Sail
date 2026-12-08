@@ -45,6 +45,13 @@ npm run dev
 
 This starts the Desktop Agent, platform API, and Sail web UI. Open **http://localhost:3000**.
 
+On the published docs site, the example shells are also available as static endpoints:
+
+| Shell | URL |
+|-------|-----|
+| Sail Finance | [/sail-finance/](pathname:///sail-finance/index.html) |
+| Sail One | [/sail-one/](pathname:///sail-one/index.html) |
+
 ## App directory
 
 FDC3 Sail loads application metadata from an **app directory** — JSON describing which apps exist, their URLs, intents, and context types.

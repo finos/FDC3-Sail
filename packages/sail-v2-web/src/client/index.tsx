@@ -2,30 +2,30 @@ import { Frame } from "./frame/frame"
 import { createRoot } from "react-dom/client"
 import { AppHosting, getClientState, getAppState, getServerState } from "../common"
 import type { DirectoryApp } from "@finos/sail-headless-agent"
-import { resolveDeepLinkAppId, resolveNoSplash, resolveSoleFdc3Directory } from "@finos/sail-env"
+import { resolveDeepLinkAppId, resolveNoSplash } from "@finos/sail-env"
+import { HiddenExtensionHost } from "./extensions/HiddenExtensionHost"
+import { loadExtensionUIs } from "./extensions-runtime"
+
+function renderApp() {
+  root.render(
+    <>
+      <HiddenExtensionHost />
+      <Frame cs={getClientState()} as={getAppState()} />
+    </>,
+  )
+}
 
 const container = document.getElementById("app")
 const root = createRoot(container!)
-root.render(<Frame cs={getClientState()} as={getAppState()} />)
+renderApp()
 
 getClientState().addStateChangeCallback(() => {
-  root.render(<Frame cs={getClientState()} as={getAppState()} />)
+  renderApp()
 })
 
 getAppState().addStateChangeCallback(() => {
-  root.render(<Frame cs={getClientState()} as={getAppState()} />)
+  renderApp()
 })
-
-async function ensureSoleFdc3Directory(): Promise<void> {
-  const url = resolveSoleFdc3Directory({
-    search: window.location.search,
-    viteDirectoryUrl: import.meta.env.VITE_FDC3_DIRECTORY_URL,
-  })
-  if (!url) {
-    return
-  }
-  await getClientState().setDirectories([{ label: "App Directory", url, active: true }])
-}
 
 function sleep(ms: number): Promise<void> {
   return new Promise(resolve => {
@@ -54,12 +54,12 @@ async function openDeepLinkApp(appId: string): Promise<void> {
   const detail = await waitForDirectoryApp(appId)
   // Explicit Frame destination must win over Conformance1 forceNewWindow for Playwright.
   const opened = await getAppState().open(detail, AppHosting.Frame)
-  console.log("[Sail v2] Deep-linked open %s", appId, opened)
+  console.log("[Sail v2] Deep-linked open", appId, opened)
   ;(window as Window & { __sailConformanceReady?: string }).__sailConformanceReady = appId
 }
 
 async function bootstrap(): Promise<void> {
-  await ensureSoleFdc3Directory()
+  await loadExtensionUIs()
 
   if (resolveNoSplash(window.location.search)) {
     await getClientState().setSplashScreenVisible(false)
@@ -73,7 +73,7 @@ async function bootstrap(): Promise<void> {
     try {
       await openDeepLinkApp(deepLinkAppId)
     } catch (e: unknown) {
-      console.error("[Sail v2] Deep-link open failed for %s", deepLinkAppId, e)
+      console.error("[Sail v2] Deep-link open failed for", deepLinkAppId, e)
       ;(window as Window & { __sailConformanceOpenError?: string }).__sailConformanceOpenError =
         e instanceof Error ? e.message : String(e)
     }

@@ -1,46 +1,55 @@
+import type { SailPlatformCatalog, SailUserSession } from "@finos/sail-platform"
 import { type AppState, DefaultAppState } from "./default-app-state"
-import { type ClientState, PlatformClientState } from "./client-state"
-import { SailHost, type ServerState } from "./sail-host"
+import type { ClientState } from "./client-state"
+import type { SailOneUserSession } from "./sail-one-user-session"
 
-export { AppHosting } from "./default-app-state"
-export { AppInstanceState } from "./sail-host"
-export type {
-  AppPanel,
-  ClientState,
-  Directory,
-  SailClientStateArgs,
-  TabDetail,
-} from "./client-state"
-export type { AppState, AppOpenDetails } from "./default-app-state"
-export type { ServerState } from "./sail-host"
-export type { AugmentedAppIntent, AugmentedAppMetadata, IntentResolution } from "../resolver/types"
+export { AppHosting } from "./app-hosting"
+export type { AppPanel, ClientState, TabDetail } from "./client-state"
+export type { AppState, AppOpenDetails, PendingHosting } from "./default-app-state"
+export { SailOneUserSession } from "./sail-one-user-session"
+export type { SailOneUserSessionOptions } from "./sail-one-user-session"
 
-let theServerState: SailHost | null = null
-let theClientState: PlatformClientState | null = null
+let theSession: SailOneUserSession | null = null
+let theCatalog: SailPlatformCatalog | null = null
 let theAppState: DefaultAppState | null = null
 
-function ensureSetup() {
-  theServerState = theServerState ?? new SailHost()
-  theAppState = theAppState ?? new DefaultAppState()
-  theClientState = theClientState ?? new PlatformClientState()
+export function setPlatformSession(
+  session: SailOneUserSession,
+  catalog: SailPlatformCatalog,
+): void {
+  theSession = session
+  theCatalog = catalog
 }
 
-export function getServerState(): ServerState {
-  ensureSetup()
-  return theServerState!
+export function getSession(): SailUserSession {
+  if (!theSession) {
+    throw new Error("Sail session not ready — bootstrap the platform session first")
+  }
+  return theSession
+}
+
+export function getSailOneSession(): SailOneUserSession {
+  if (!theSession) {
+    throw new Error("Sail session not ready — bootstrap the platform session first")
+  }
+  return theSession
+}
+
+export function getCatalog(): SailPlatformCatalog {
+  if (!theCatalog) {
+    throw new Error("Sail catalog not ready — bootstrap the platform session first")
+  }
+  return theCatalog
 }
 
 export function getAppState(): AppState {
-  ensureSetup()
-  return theAppState!
+  theAppState = theAppState ?? new DefaultAppState()
+  return theAppState
 }
 
 export function getClientState(): ClientState {
-  ensureSetup()
-  return theClientState!
-}
-
-export function bindClientStateToHost(): void {
-  ensureSetup()
-  theClientState!.init(theServerState!)
+  if (!theSession) {
+    throw new Error("Sail session not ready — bootstrap the platform session first")
+  }
+  return theSession.clientState
 }

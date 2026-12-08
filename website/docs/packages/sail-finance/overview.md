@@ -43,8 +43,8 @@ connection store, and an intent resolver store.
 `getItem`/`setItem` call `localStorage.getItem` / `localStorage.setItem` directly. Its
 `Workspace → Grid → Tab → Panel` shape is the same model `@finos/sail-platform` now describes, held
 locally rather than through `createWorkspaceStore`. This is the concrete contrast with `sail-one`,
-which persists its shell state through a `SailStorage` — see
-[@finos/sail-one — persistence](../sail-one/overview#persistence-sailstorage).
+which persists its shell state through a `SailUserStorage` — see
+[@finos/sail-one — persistence](../sail-one/overview#persistence-sailuserstorage).
 
 ## Channel chrome
 
@@ -76,7 +76,7 @@ Uses the public FINOS app directory. For FDC3 conformance toolbox runs, use
 ## Related
 
 - [Panel model and popout relay](./panel-architecture) — Dockview workspace / tab / panel wiring
-- [@finos/sail-browser-agent](../browser-agent/overview) — the FDC3 engine this shell constructs.
+- `@finos/sail-extension-fdc3` — the FDC3 Desktop Agent extension this shell constructs.
 - [@finos/sail-platform](../platform/overview) — workspaces, layouts, and storage.
 - [@finos/sail-one](../sail-one/overview) — the domain-neutral sibling shell.
 - [Architecture Overview](../../architecture/overview) — package ownership and how the two compose.

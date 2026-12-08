@@ -4,9 +4,10 @@
   "private": true,
   "scripts": {
     "docusaurus": "docusaurus",
-    "prestart": "npm run conformance:inventory",
+    "prepare-shells": "node scripts/prepare-shells.mjs",
+    "prestart": "npm run conformance:inventory && npm run prepare-shells",
     "start": "docusaurus start",
-    "prebuild": "npm run conformance:inventory",
+    "prebuild": "npm run conformance:inventory && npm run prepare-shells",
     "build": "docusaurus build",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",

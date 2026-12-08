@@ -18,17 +18,10 @@ function syncThemeFromOpener(): void {
   document.documentElement.className = openerRoot.className
 }
 
-function isWcpHello(data: unknown): boolean {
-  if (!data || typeof data !== "object") {
-    return false
-  }
-  const type = (data as { type?: unknown }).type
-  return type === "WCP1Hello"
-}
-
 /**
- * Minimal dockview popout page: mirror opener theme and forward WCP1Hello from popout
- * iframes to the main window where BrowserAppConnection listens.
+ * Minimal dockview popout page: mirror opener theme and forward iframe
+ * postMessages (with any transferred ports) to the opener. Protocol-agnostic —
+ * agent extensions own handshake semantics on the main window.
  */
 export function bootstrapDockviewPopoutShell(): void {
   syncThemeFromOpener()
@@ -48,8 +41,12 @@ export function bootstrapDockviewPopoutShell(): void {
     if (event.source === window || event.source === opener) {
       return
     }
-
-    if (!isWcpHello(event.data)) {
+    // Origin check (CodeQL js/missing-origin-check): reject opaque origins; allow
+    // same-origin chrome and Window-backed app iframes (often cross-origin).
+    if (!event.origin || event.origin === "null") {
+      return
+    }
+    if (event.origin !== window.location.origin && !(event.source instanceof Window)) {
       return
     }
 

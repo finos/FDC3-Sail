@@ -1,0 +1,3 @@
+[context.deploy-preview]
+  # Build PR previews even when only files outside the base directory change.
+  ignore = "false"

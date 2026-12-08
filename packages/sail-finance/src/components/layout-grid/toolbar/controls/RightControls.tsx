@@ -1,17 +1,13 @@
 import type { IDockviewHeaderActionsProps } from "dockview"
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect } from "react"
 import { ExternalLink, Maximize2, Minimize2, X } from "lucide-react"
 
-import { ChannelSelector } from "../../../ChannelSelector"
-import { useConnectionStore } from "../../../../contexts"
-import { extractFdc3PanelId } from "../../dockview-options"
 import { dockviewPopoutUrl } from "../../../../utils/dockview-popout"
 
 import { Icon } from "./Icon"
 
 import "./controls.css"
 
-// Popout button component with its own state and logic
 const PopoutButton = (props: IDockviewHeaderActionsProps) => {
   const [isPopout, setIsPopout] = useState<boolean>(props.api.location.type === "popout")
 
@@ -46,7 +42,6 @@ const PopoutButton = (props: IDockviewHeaderActionsProps) => {
   )
 }
 
-// Maximize button component with its own state and logic
 const MaximizeButton = (props: IDockviewHeaderActionsProps) => {
   const [isMaximized, setIsMaximized] = useState<boolean>(props.containerApi.hasMaximizedGroup())
 
@@ -77,48 +72,15 @@ const MaximizeButton = (props: IDockviewHeaderActionsProps) => {
   )
 }
 
-const ChannelSelectorButton = ({ activePanelId }: { activePanelId: string }) => {
-  const connection = useConnectionStore(state => {
-    const instanceId = state.panelToConnection.get(activePanelId)
-    return instanceId ? state.connections.get(instanceId) : undefined
-  })
-
-  if (!connection) {
-    return <div className="size-3 rounded-full bg-muted animate-pulse" />
-  }
-
-  return <ChannelSelector key={connection.instanceId} instanceId={connection.instanceId} />
-}
-
 /**
- * RightControls component renders action buttons for the right side of the panel header
- * Composes individual button components with their own state management
+ * Group-level chrome only (popout / maximize). Per-app `sail.ui.app.bar`
+ * contributions render on {@link AppTab}.
  */
 export const RightControls = (props: IDockviewHeaderActionsProps) => {
   const isPopout = props.api.location.type === "popout"
-  const [activePanelId, setActivePanelId] = useState<string | undefined>(() =>
-    extractFdc3PanelId(props.activePanel?.params),
-  )
-
-  const syncActivePanelId = useCallback(() => {
-    // oxlint-disable-next-line typescript/no-unnecessary-condition -- dockview declares group required on IDockviewHeaderActionsProps; the ?? fallback is load-bearing if it is ever absent
-    const panel = props.group?.activePanel ?? props.activePanel
-    setActivePanelId(panel ? extractFdc3PanelId(panel.params) : undefined)
-  }, [props.activePanel, props.group])
-
-  useEffect(() => {
-    syncActivePanelId()
-
-    const disposable = props.api.onDidActivePanelChange(() => {
-      syncActivePanelId()
-    })
-
-    return () => disposable.dispose()
-  }, [props.api, syncActivePanelId])
 
   return (
     <div className="group-control">
-      {activePanelId && <ChannelSelectorButton activePanelId={activePanelId} />}
       <PopoutButton {...props} />
       {!isPopout && <MaximizeButton {...props} />}
     </div>
