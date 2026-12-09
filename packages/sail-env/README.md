@@ -57,6 +57,13 @@ Example URL:
 /?appId=Conformance1&fdc3Directory=https://example.com/apps.json&noSplash=1
 ```
 
+## Key technologies
+
+- **TypeScript** — built with `tsc`
+- **Vitest** — unit tests
+
+No runtime dependencies.
+
 ## License
 
 Copyright 2025–2026 FINOS. Distributed under the Apache 2.0 License.

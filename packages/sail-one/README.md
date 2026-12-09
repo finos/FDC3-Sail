@@ -83,3 +83,15 @@ making those URLs a host policy rather than a constant.
 **`AppInstanceState.NotResponding` is unreachable.** The agent exposes
 `"pending" | "connected"` plus a disconnect event; heartbeat health is not surfaced to
 hosts. `public/icons/app-state/not-responding.svg` is retained for when it is.
+
+## Key technologies
+
+- **TypeScript**
+- **React 19** — UI framework
+- **Gridstack** — grid layout for panels
+- **react-widgets** — form controls
+- **CSS Modules** — styling
+- **lucide-react** — icons
+- **[`@finos/sail-browser-agent`](../sail-browser-agent/README.md)**, **[`@finos/sail-platform`](../sail-platform/README.md)**, **[`@finos/sail-env`](../sail-env/README.md)**
+- **Vite+** — dev server, build, lint and format
+- **Vitest** with **jsdom** — unit tests
