@@ -1,7 +1,15 @@
-import { useState, useEffect } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui"
+import { useState, useEffect, useMemo } from "react"
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Input,
+} from "@/components/ui"
 import { Skeleton } from "@/components/ui"
-import { ExternalLink } from "lucide-react"
+import { ExternalLink, Search } from "lucide-react"
 import type { IDockviewPanelProps } from "dockview-react"
 
 import { useAppDirectoryStore } from "../../contexts"
@@ -10,6 +18,7 @@ import { useWorkspaceStore } from "../../stores/workspace-store"
 import type { DirectoryApp, WebAppDetails } from "../../types/common"
 
 import { ChooseAppIcon } from "./ChooseAppIcon"
+import { filterApps, getAppCategories } from "./app-directory-filter"
 import { FDC3_PANEL_RENDERER } from "../layout-grid/dockview-options"
 
 interface AppCardProps {
@@ -116,6 +125,11 @@ export function AppDirectory({ panelProps }: AppDirectoryProps) {
   const { closeQuickAccessPanel } = useUIStore()
   const activeWorkspace = workspaces.get(activeWorkspaceId)
   const activeTabId = activeWorkspace?.layout.activeTabId || ""
+
+  const [query, setQuery] = useState("")
+  const [category, setCategory] = useState<string | null>(null)
+  const categories = useMemo(() => getAppCategories(apps), [apps])
+  const filteredApps = useMemo(() => filterApps(apps, query, category), [apps, query, category])
 
   // Fetch app directory from desktop agent once on mount
   useEffect(() => {
@@ -240,15 +254,60 @@ export function AppDirectory({ panelProps }: AppDirectoryProps) {
       <div className="mb-6">
         <h1 className="mb-2 text-2xl font-semibold tracking-tight">App Directory</h1>
         <p className="text-muted-foreground">
-          Browse and launch applications ({apps.length} available)
+          Browse and launch applications ({filteredApps.length} of {apps.length} shown)
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {apps.map(app => (
-          <AppCard key={String(app.appId)} app={app} onAppClick={handleAppClick} />
-        ))}
+      <div className="relative mb-4">
+        <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+        <Input
+          type="search"
+          aria-label="Search apps"
+          autoFocus
+          placeholder="Search apps..."
+          value={query}
+          onChange={event => setQuery(event.target.value)}
+          className="pl-9"
+        />
       </div>
+
+      {categories.length > 0 && (
+        <div role="group" aria-label="Filter by category" className="mb-4 flex flex-wrap gap-2">
+          <Button
+            variant={category === null ? "default" : "outline"}
+            size="sm"
+            aria-pressed={category === null}
+            onClick={() => setCategory(null)}
+            className="rounded-full"
+          >
+            All
+          </Button>
+          {categories.map(item => (
+            <Button
+              key={item}
+              variant={category === item ? "default" : "outline"}
+              size="sm"
+              aria-pressed={category === item}
+              onClick={() => setCategory(item)}
+              className="rounded-full"
+            >
+              {item}
+            </Button>
+          ))}
+        </div>
+      )}
+
+      {filteredApps.length === 0 ? (
+        <div className="flex min-h-[200px] items-center justify-center">
+          <p className="text-muted-foreground">No apps match your search.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {filteredApps.map(app => (
+            <AppCard key={String(app.appId)} app={app} onAppClick={handleAppClick} />
+          ))}
+        </div>
+      )}
     </div>
   )
 }
