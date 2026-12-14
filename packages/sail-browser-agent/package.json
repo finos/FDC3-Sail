@@ -33,7 +33,7 @@
     "tsx": "^4.23.15"
   },
   "dependencies": {
-    "@finos/fdc3": "^3.0.0",
+    "@finos/fdc3": "^3.0.1",
     "@finos/fdc3-schema": "^3.0.0",
     "@finos/sail-headless-agent": "*"
   },
