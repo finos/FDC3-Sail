@@ -32,6 +32,14 @@
 
 FDC3 Sail is an open source implementation of the [FDC3](https://fdc3.finos.org) interoperability standard. The supported product path is a **browser-resident Desktop Agent**: `@finos/sail-browser-agent` owns WCP and `MessagePort` connections in the page, and hosts `@finos/sail-headless-agent` for FDC3 2.2 and 3.0 DACP behavior. Shells and `@finos/sail-platform` compose that agent into example workspaces.
 
+![FDC3 Sail workspace with the FDC3 Broadcaster and FDC3 Receiver example apps open side by side, both joined to user channel 1, with the Receiver showing contexts broadcast by the Broadcaster](website/static/img/sail-workspace.png)
+
+_The Sail finance shell with two example apps linked on a user channel: contexts broadcast on the left are received on the right._
+
+![FDC3 Sail app directory listing the available example applications that can be launched into the workspace](website/static/img/sail-app-directory.png)
+
+_Browsing the app directory to launch an application into the workspace._
+
 For package ownership, entry points, and what's implemented vs. planned, see the [Architecture Overview](https://fdc3-sail.finos.org/docs/architecture/overview); this README does not repeat it.
 
 ```mermaid
