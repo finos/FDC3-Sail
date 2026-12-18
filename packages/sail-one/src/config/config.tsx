@@ -5,6 +5,7 @@ import { Popup } from "../popups/popup"
 import { DirectoryList } from "./directories"
 import { TabList } from "./tabs"
 import { CustomAppList } from "./custom-apps"
+import { ResetStateButton } from "./reset-button"
 
 const CONFIG_ITEMS = ["Directories", "Tabs", "Custom Apps"]
 
@@ -34,6 +35,7 @@ export function ConfigPanel({ closeAction }: AppPanelProps) {
                 {a}
               </button>
             ))}
+            <ResetStateButton />
           </div>
 
           <div className={styles.configChoice}>
