@@ -86,7 +86,7 @@ type PersistedClientState = {
   customApps: DirectoryApp[]
 }
 
-const STORAGE_CONFIG: LocalStorageOptions = {
+export const STORAGE_CONFIG: LocalStorageOptions = {
   keyPrefix: "sail_one_",
 }
 
