@@ -66,6 +66,39 @@
   outline-offset: 1px;
 }
 
+.resetButton {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #f0c2c6;
+  border-radius: 0.4rem;
+  background: #fff5f5;
+  color: #b42318;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.resetButton svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.resetButton:hover {
+  background: #fde8ea;
+  border-color: #e81123;
+}
+
+.resetButton:focus-visible {
+  outline: 2px solid var(--sail-accent);
+  outline-offset: 1px;
+}
+
 .colorSwatch {
   position: relative;
   display: flex;

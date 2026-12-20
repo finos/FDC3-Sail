@@ -69,6 +69,7 @@ export interface ClientState {
   createArgs(): SailClientStateArgs
   getIntentResolution(): IntentResolution | null
   setIntentResolution(ir: IntentResolution | null): void
+  reset(): Promise<void>
 }
 
 /**
@@ -149,11 +150,11 @@ function migrateTabColors(tabs: TabDetail[]): TabDetail[] {
 }
 
 export class PlatformClientState implements ClientState {
-  private tabs: TabDetail[] = DEFAULT_TABS
+  private tabs: TabDetail[] = DEFAULT_TABS.map(t => ({ ...t }))
   private panels: AppPanel[] = []
   private activeTabId: string = DEFAULT_TABS[0]!.id
   private userSessionId = "user-" + crypto.randomUUID()
-  private directories: Directory[] = DEFAULT_DIRECTORIES
+  private directories: Directory[] = DEFAULT_DIRECTORIES.map(d => ({ ...d }))
   private callbacks: (() => void)[] = []
   private intentResolution: IntentResolution | null = null
   private customApps: DirectoryApp[] = []
@@ -423,5 +424,17 @@ export class PlatformClientState implements ClientState {
 
   getCustomApps(): DirectoryApp[] {
     return this.customApps
+  }
+
+  async reset(): Promise<void> {
+    await this.storage.remove(STATE_KEY)
+    this.tabs = DEFAULT_TABS.map(t => ({ ...t }))
+    this.panels = []
+    this.activeTabId = this.tabs[0]!.id
+    this.userSessionId = "user-" + crypto.randomUUID()
+    this.directories = DEFAULT_DIRECTORIES.map(d => ({ ...d }))
+    this.customApps = []
+    this.intentResolution = null
+    this.callbacks.forEach(cb => cb())
   }
 }
