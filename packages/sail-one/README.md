@@ -83,3 +83,14 @@ making those URLs a host policy rather than a constant.
 **`AppInstanceState.NotResponding` is unreachable.** The agent exposes
 `"pending" | "connected"` plus a disconnect event; heartbeat health is not surfaced to
 hosts. `public/icons/app-state/not-responding.svg` is retained for when it is.
+
+## Key Technologies
+
+- **TypeScript** — shell source and types
+- **React 18+** — UI shell and FDC3 app frames
+- **Gridstack 12** — tab-and-grid panel layout
+- **Plain CSS / CSS Modules** — shell styling and design tokens (no Tailwind or Dockview)
+- **`react-widgets`, `lucide-react`, `color`** — UI controls, icons, and colour utilities
+- **FDC3 3.0 packages** (`@finos/fdc3-standard`, `@finos/fdc3-schema`, `@finos/fdc3-context`) — Desktop Agent wire types
+- **`@finos/sail-browser-agent` / `@finos/sail-env` / `@finos/sail-platform`** — Sail agent, bootstrap helpers, and storage
+- **Vite+ (`vp`) / Vitest** — build and unit tests (jsdom)

@@ -57,6 +57,12 @@ Example URL:
 /?appId=Conformance1&fdc3Directory=https://example.com/apps.json&noSplash=1
 ```
 
+## Key Technologies
+
+- **TypeScript** — source, public types, and Vite host typings (`@finos/sail-env/vite`)
+- **Zero runtime dependencies** — plain URL query and `import.meta.env` parsing
+- **Vite+ (`vp`) / Vitest** — unit testing; `tsc` for builds
+
 ## License
 
 Copyright 2025–2026 FINOS. Distributed under the Apache 2.0 License.

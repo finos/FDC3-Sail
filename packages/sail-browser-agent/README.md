@@ -44,6 +44,14 @@ logs failures and dispatches anyway; use `"strict"` to reject malformed messages
 
 See the [integrator guide](https://fdc3-sail.finos.org/docs/packages/browser-agent/integrator-guide) for host contracts, intent resolution, channel chrome, and browser-first adoption.
 
+## Key Technologies
+
+- **TypeScript** — implementation and public types
+- **FDC3 APIs** (`@finos/fdc3`, `@finos/fdc3-schema`) — app-facing API types and inbound message schema validation
+- **Web Connection Protocol (WCP) and `MessagePort`** — browser transport between the Desktop Agent and FDC3 apps
+- **`@finos/sail-headless-agent`** — shared DACP engine and 2.2 / 3.0 message handlers
+- **Vite+ (`vp`) / Vitest** — build and unit testing (jsdom, `expect`, `lodash`, `tsx`)
+
 ## License
 
 Copyright 2025 FINOS. Distributed under the Apache 2.0 License.

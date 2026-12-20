@@ -28,3 +28,12 @@ Cucumber features are split by version:
 - `test/features/v3/` — FDC3 3.0 scenarios (copied from `@finos/fdc3-web-impl`)
 
 Both suites run under `npm test`. Apps are registered with `fdc3Version` based on the feature path.
+
+## Key Technologies
+
+- **TypeScript** — engine source, handlers, and types
+- **FDC3 2.2 and 3.0 packages** — `@finos/fdc3-standard`, `@finos/fdc3-schema`, and `@finos/fdc3-context` (both versions aliased)
+- **DACP message handlers** — shared `FDC3ServerInstance` with version-routed v2 and v3 handlers
+- **Cucumber** (`@cucumber/cucumber`, `@finos/cucumber-testing-steps`) — BDD feature suites for both wire versions
+- **`c8`** — test coverage
+- **`openapi-typescript`** — generated App Directory schema types
