@@ -109,6 +109,14 @@ createWorkspaceStore({ storage: remote })
 | Package overview | [fdc3-sail.finos.org/docs/packages/platform/overview](https://fdc3-sail.finos.org/docs/packages/platform/overview) |
 | Desktop Agent integrator guide | [fdc3-sail.finos.org/docs/packages/browser-agent/integrator-guide](https://fdc3-sail.finos.org/docs/packages/browser-agent/integrator-guide) |
 
+## Key Technologies
+
+- **TypeScript** — source and public types
+- **Zero runtime dependencies** — UI-agnostic and FDC3-agnostic core
+- **`SailStorage` port** — browser `localStorage` and in-memory default adapters
+- **`useSyncExternalStore`-shaped store API** — React-compatible without depending on React
+- **Vite+ (`vp`) / Vitest** — build (`vp pack`) and unit testing
+
 ## License
 
 Copyright 2025 FINOS. Distributed under the Apache 2.0 License.

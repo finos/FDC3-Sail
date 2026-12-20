@@ -240,14 +240,19 @@ type: brief description
 
 ## Key Technologies
 
-- **TypeScript** - Type-safe JavaScript
-- **React 19** - UI framework
-- **Zustand** - State management
-- **Dockview** - Workspace layout management
-- **Tailwind CSS** - Styling
-- **Vite** - Build tool
-- **Vitest** - Testing framework
-- **Cucumber** - BDD testing for FDC3 compliance
+Technology choices vary by package — React, Zustand, Dockview, and Tailwind are not used everywhere. Each package README under [`packages/`](https://github.com/finos/FDC3-Sail/tree/main/packages) has its own **Key Technologies** section; this table is a quick summary:
+
+| Package | Main technologies |
+|---|---|
+| [`@finos/sail-headless-agent`](https://github.com/finos/FDC3-Sail/blob/main/packages/sail-headless-agent/README.md#key-technologies) | TypeScript, FDC3 2.2 / 3.0 DACP handlers, Cucumber, `c8` |
+| [`@finos/sail-browser-agent`](https://github.com/finos/FDC3-Sail/blob/main/packages/sail-browser-agent/README.md#key-technologies) | TypeScript, FDC3 APIs, WCP / `MessagePort`, headless engine |
+| [`@finos/sail-platform`](https://github.com/finos/FDC3-Sail/blob/main/packages/sail-platform/README.md#key-technologies) | TypeScript, zero dependencies, `SailStorage`, workspace/layout stores |
+| [`@finos/sail-theme`](https://github.com/finos/FDC3-Sail/blob/main/packages/sail-theme/README.md#key-technologies) | CSS custom properties, Tailwind v4 glue, static assets |
+| [`@finos/sail-env`](https://github.com/finos/FDC3-Sail/blob/main/packages/sail-env/README.md#key-technologies) | TypeScript, zero runtime dependencies, Vite env helpers |
+| [`@finos/sail-finance`](https://github.com/finos/FDC3-Sail/blob/main/packages/sail-finance/README.md#key-technologies) | React 18+, Zustand, Dockview, Tailwind CSS v4, Radix UI, Vite+, Vitest, Playwright |
+| [`@finos/sail-one`](https://github.com/finos/FDC3-Sail/blob/main/packages/sail-one/README.md#key-technologies) | React 18+, Gridstack, CSS Modules/plain CSS, Vite+, Vitest |
+| [`@finos/fdc3-sail-web`](https://github.com/finos/FDC3-Sail/blob/main/packages/sail-v2-web/README.md#key-technologies) | React 18, Express 5, Socket.IO, ws, Gridstack, Vite |
+| [`@finos/sail-conformance-harness`](https://github.com/finos/FDC3-Sail/blob/main/packages/sail-conformance-harness/README.md#key-technologies) | React 19, Playwright, FDC3 Conformance Toolbox, Vitest |
 
 ## Dependency management
 

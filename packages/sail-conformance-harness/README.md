@@ -50,6 +50,15 @@ The e2e spec opens `Conformance1`, selects **All**, clicks **Run**, and polls `#
 
 Both 2.2 and 3.0 cells serve the toolbox from `@robmoffat/fdc3-conformance` on `http://localhost:3001` (no hosted HTTPS apps in the Playwright matrix).
 
+## Key Technologies
+
+- **TypeScript** — harness code and Playwright specs
+- **React 19** — optional browser debug host under `src/`
+- **Vite+ (`vp`) / Vitest** — dev server, builds, and unit tests (jsdom)
+- **Playwright** — end-to-end conformance runs across hosts and FDC3 versions
+- **`@finos/sail-browser-agent` and `@finos/sail-env`** — minimal Desktop Agent host wiring
+- **FINOS FDC3 Conformance Toolbox** (`@robmoffat/fdc3-conformance` 2.2 and 3.0) — published toolbox fixtures
+
 ## License
 
 Copyright 2025–2026 FINOS. Distributed under the Apache 2.0 License.
