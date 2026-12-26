@@ -61,3 +61,26 @@ export function resolveSoleFdc3Directory(options?: {
   const fromQuery = options?.search ? resolveFdc3Directory(options.search) : undefined
   return fromQuery ?? resolveFdc3DirectoryUrl(options?.viteDirectoryUrl)
 }
+
+/**
+ * Optional default workspace profile URL (`?workspaceProfile=https://…` or `/profile.json`).
+ */
+export function resolveWorkspaceProfile(search: string | URLSearchParams): string | undefined {
+  const url = toSearchParams(search).get("workspaceProfile")
+  return url && url.length > 0 ? url : undefined
+}
+
+/**
+ * Effective default workspace profile URL: query `workspaceProfile` wins over Vite env.
+ */
+export function resolveWorkspaceProfileUrl(options?: {
+  search?: string | URLSearchParams
+  viteWorkspaceProfileUrl?: string | null
+}): string | undefined {
+  const fromQuery = options?.search ? resolveWorkspaceProfile(options.search) : undefined
+  const fromEnv =
+    options?.viteWorkspaceProfileUrl && options.viteWorkspaceProfileUrl.length > 0
+      ? options.viteWorkspaceProfileUrl
+      : undefined
+  return fromQuery ?? fromEnv
+}

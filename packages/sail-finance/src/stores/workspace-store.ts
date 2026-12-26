@@ -3,6 +3,15 @@ import { create } from "zustand"
 import { immer } from "zustand/middleware/immer"
 import { persist } from "zustand/middleware"
 
+import {
+  exportWorkspaceProfile,
+  parseWorkspaceProfile,
+  workspaceProfileToState,
+  type WorkspaceProfile,
+} from "./workspace-profile"
+
+export const WORKSPACE_STORE_STORAGE_KEY = "workspace-store"
+
 // Panel interface - represents an FDC3 app instance
 export interface Panel {
   panelId: string
@@ -67,6 +76,10 @@ interface WorkspaceActions {
   setDockviewLayout: (workspaceId: string, layout: unknown) => void
   getDockviewLayout: (workspaceId: string) => unknown
 
+  // Profile import / export
+  importProfile: (profile: WorkspaceProfile) => void
+  exportProfile: () => WorkspaceProfile
+
   // Utility methods
   updateWorkspaceTimestamp: (workspaceId: string) => void
 }
@@ -110,44 +123,57 @@ const mapStorage = {
     const str = localStorage.getItem(name)
     if (!str) return null
     try {
-      const parsed = JSON.parse(str) as { state: { workspaces: Map<string, Workspace> } }
-      const deserializedState = {
+      const parsed = JSON.parse(str) as {
+        state?: {
+          workspaces?: unknown
+          activeWorkspaceId?: string
+        }
+        version?: number
+      }
+      if (!parsed.state || !Array.isArray(parsed.state.workspaces)) {
+        return null
+      }
+
+      const workspaces = new Map<string, Workspace>()
+
+      for (const entry of parsed.state.workspaces) {
+        if (!Array.isArray(entry) || entry.length !== 2) continue
+        const [workspaceId, workspace] = entry as [string, Workspace]
+        const rawTabs: unknown = workspace.layout.tabs
+        const tabs = new Map<string, Tab>()
+
+        if (Array.isArray(rawTabs)) {
+          for (const tabEntry of rawTabs) {
+            if (!Array.isArray(tabEntry) || tabEntry.length !== 2) continue
+            const [tabId, tab] = tabEntry as [string, Tab]
+            const rawPanels: unknown = tab.panels
+            tabs.set(tabId, {
+              ...tab,
+              panels: new Map(Array.isArray(rawPanels) ? (rawPanels as [string, Panel][]) : []),
+            })
+          }
+        }
+
+        workspaces.set(workspaceId, {
+          ...workspace,
+          layout: {
+            ...workspace.layout,
+            tabs,
+          },
+        })
+      }
+
+      if (workspaces.size === 0) {
+        return null
+      }
+
+      return {
         ...parsed,
         state: {
           ...parsed.state,
-          workspaces: new Map(),
+          workspaces,
         },
       }
-
-      // Deserialize workspaces
-      // oxlint-disable-next-line typescript/no-unnecessary-condition -- localStorage-persisted state: parsed comes from JSON.parse(localStorage.getItem(name)) cast with `as`, which erases the possibility of a stale/malformed schema
-      if (parsed.state.workspaces) {
-        for (const [workspaceId, workspace] of parsed.state.workspaces) {
-          const deserializedWorkspace = {
-            ...workspace,
-            layout: {
-              ...workspace.layout,
-              tabs: new Map(),
-            },
-          }
-
-          // Deserialize tabs
-          // oxlint-disable-next-line typescript/no-unnecessary-condition -- localStorage-persisted state: workspace comes from the same cast JSON.parse() result, whose actual persisted shape can predate the current Grid type
-          if (workspace.layout.tabs) {
-            for (const [tabId, tab] of workspace.layout.tabs) {
-              deserializedWorkspace.layout.tabs.set(tabId, {
-                ...tab,
-                // oxlint-disable-next-line typescript/no-unnecessary-condition -- localStorage-persisted state: tab.panels is JSON-parsed data, not a real Map, and may be absent in an older persisted schema
-                panels: new Map(tab.panels || []),
-              })
-            }
-          }
-
-          deserializedState.state.workspaces.set(workspaceId, deserializedWorkspace)
-        }
-      }
-
-      return deserializedState
     } catch {
       return null
     }
@@ -163,6 +189,22 @@ const mapStorage = {
   removeItem: (name: string) => {
     localStorage.removeItem(name)
   },
+}
+
+/**
+ * Returns true when `localStorage` already holds a valid, non-empty persisted workspace store.
+ */
+export function hasPersistedWorkspaceStore(
+  storage: Pick<Storage, "getItem"> = localStorage,
+): boolean {
+  const str = storage.getItem(WORKSPACE_STORE_STORAGE_KEY)
+  if (!str) return false
+  try {
+    const parsed = JSON.parse(str) as { state?: { workspaces?: unknown } }
+    return Array.isArray(parsed.state?.workspaces) && parsed.state.workspaces.length > 0
+  } catch {
+    return false
+  }
 }
 
 // Enable Map/Set support for Immer
@@ -360,6 +402,20 @@ export const createWorkspaceStore = () =>
             return workspace?.layout.dockviewLayout || null
           },
 
+          // Profile import / export
+          importProfile: (profile: WorkspaceProfile) => {
+            const nextState = workspaceProfileToState(parseWorkspaceProfile(profile))
+            set(state => {
+              state.workspaces = nextState.workspaces
+              state.activeWorkspaceId = nextState.activeWorkspaceId
+            })
+          },
+
+          exportProfile: () => {
+            const { workspaces, activeWorkspaceId } = get()
+            return exportWorkspaceProfile({ workspaces, activeWorkspaceId })
+          },
+
           // Utility methods
           updateWorkspaceTimestamp: (workspaceId: string) =>
             set(state => {
@@ -371,7 +427,7 @@ export const createWorkspaceStore = () =>
         }
       }),
       {
-        name: "workspace-store",
+        name: WORKSPACE_STORE_STORAGE_KEY,
         storage: mapStorage,
       },
     ),

@@ -10,6 +10,7 @@ import {
   isAutoResolve,
   resolveDeepLinkAppId,
   resolveSoleFdc3Directory,
+  resolveWorkspaceProfileUrl,
   SAIL_MAX_FDC3_VERSION,
 } from "@finos/sail-env"
 import type { AppMetadata } from "@finos/fdc3"
@@ -18,7 +19,8 @@ import { bootstrapDockviewPopoutShell, isDockviewPopoutShell } from "./utils/doc
 
 import "./index.css"
 import App from "./App"
-import { useWorkspaceStore } from "./stores/workspace-store"
+import { seedDefaultWorkspaceProfile } from "./stores/workspace-profile"
+import { hasPersistedWorkspaceStore, useWorkspaceStore } from "./stores/workspace-store"
 import { ChannelSelectorTestPage } from "./tests/ChannelSelectorTestPage"
 
 const FINOS_APP_DIRECTORY_URL = "https://directory.fdc3.finos.org/v2/apps"
@@ -68,6 +70,10 @@ if (isDockviewPopoutShell()) {
   })
   const autoResolve = isAutoResolve(import.meta.env.VITE_AUTO_RESOLVE)
   const deepLinkAppId = resolveDeepLinkAppId(window.location.search)
+  const workspaceProfileUrl = resolveWorkspaceProfileUrl({
+    search: window.location.search,
+    viteWorkspaceProfileUrl: import.meta.env.VITE_WORKSPACE_PROFILE_URL,
+  })
 
   /** Assigned after construction so the popup watcher can disconnect instances. */
   let agent: SailDesktopAgent | null = null
@@ -226,9 +232,19 @@ if (isDockviewPopoutShell()) {
     ;(window as Window & { __sailAppLauncher?: typeof appLauncher }).__sailAppLauncher = appLauncher
   }
 
-  createRoot(document.getElementById("root")!).render(
-    <StrictMode>
-      <App agent={agent} />
-    </StrictMode>,
-  )
+  const renderApp = async () => {
+    await seedDefaultWorkspaceProfile({
+      url: workspaceProfileUrl,
+      hasPersisted: () => hasPersistedWorkspaceStore(),
+      importProfile: profile => useWorkspaceStore.getState().importProfile(profile),
+    })
+
+    createRoot(document.getElementById("root")!).render(
+      <StrictMode>
+        <App agent={agent} />
+      </StrictMode>,
+    )
+  }
+
+  void renderApp()
 }
