@@ -7,6 +7,8 @@ interface ImportMetaEnv {
   readonly VITE_FDC3_DIRECTORY_URL?: string
   /** `"1"` → programmatic intent resolution (no UI). */
   readonly VITE_AUTO_RESOLVE?: string
+  /** Default workspace profile JSON URL seeded on startup when no workspace is persisted. */
+  readonly VITE_WORKSPACE_PROFILE_URL?: string
 }
 
 interface ImportMeta {

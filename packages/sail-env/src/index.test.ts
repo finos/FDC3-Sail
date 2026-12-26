@@ -5,6 +5,8 @@ import {
   resolveFdc3Directory,
   resolveNoSplash,
   resolveSoleFdc3Directory,
+  resolveWorkspaceProfile,
+  resolveWorkspaceProfileUrl,
 } from "./index.js"
 
 describe("sail-env query helpers", () => {
@@ -44,5 +46,25 @@ describe("sail-env query helpers", () => {
   it("isAutoResolve", () => {
     expect(isAutoResolve("1")).toBe(true)
     expect(isAutoResolve("0")).toBe(false)
+  })
+
+  it("resolves workspaceProfile query and env fallback", () => {
+    expect(resolveWorkspaceProfile("?workspaceProfile=/profiles/demo.json")).toBe(
+      "/profiles/demo.json",
+    )
+    expect(resolveWorkspaceProfile("?workspaceProfile=")).toBeUndefined()
+    expect(
+      resolveWorkspaceProfileUrl({
+        search: "?workspaceProfile=https://query.example/p.json",
+        viteWorkspaceProfileUrl: "https://env.example/p.json",
+      }),
+    ).toBe("https://query.example/p.json")
+    expect(
+      resolveWorkspaceProfileUrl({
+        search: "?",
+        viteWorkspaceProfileUrl: "https://env.example/p.json",
+      }),
+    ).toBe("https://env.example/p.json")
+    expect(resolveWorkspaceProfileUrl({ search: "?", viteWorkspaceProfileUrl: "" })).toBeUndefined()
   })
 })
