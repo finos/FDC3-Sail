@@ -18,6 +18,7 @@ import { bootstrapDockviewPopoutShell, isDockviewPopoutShell } from "./utils/doc
 
 import "./index.css"
 import App from "./App"
+import { persistPanelChannels } from "./stores/panel-channel-persistence"
 import { useWorkspaceStore } from "./stores/workspace-store"
 import { ChannelSelectorTestPage } from "./tests/ChannelSelectorTestPage"
 
@@ -196,6 +197,8 @@ if (isDockviewPopoutShell()) {
       : {}),
   })
 
+  // Before start(), so apps restored with the workspace rejoin their saved channel on connect.
+  persistPanelChannels(agent, useWorkspaceStore.getState)
   agent.start()
 
   console.log("[Sail] FDC3 Browser Desktop Agent started and listening for connections", {

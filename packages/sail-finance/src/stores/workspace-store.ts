@@ -10,6 +10,7 @@ export interface Panel {
   title: string
   url: string
   icon: string | null
+  channelId?: string
 }
 
 // Tab interface - represents a collection of panels
@@ -62,6 +63,8 @@ interface WorkspaceActions {
   getPanel: (workspaceId: string, tabId: string, panelId: string) => Panel | undefined
   getPanelsForTab: (workspaceId: string, tabId: string) => Panel[]
   getAllPanelsForWorkspace: (workspaceId: string) => Panel[]
+  setPanelChannel: (panelId: string, channelId: string | null) => void
+  getPanelChannel: (panelId: string) => string | null
 
   // Layout management
   setDockviewLayout: (workspaceId: string, layout: unknown) => void
@@ -343,6 +346,57 @@ export const createWorkspaceStore = () =>
               allPanels.push(...Array.from(tab.panels.values()))
             }
             return allPanels
+          },
+
+          setPanelChannel: (panelId: string, channelId: string | null) => {
+            const workspaces = get().workspaces
+            let targetWorkspaceId: string | null = null
+            let targetTabId: string | null = null
+
+            for (const [workspaceId, workspace] of workspaces) {
+              for (const [tabId, tab] of workspace.layout.tabs) {
+                const existing = tab.panels.get(panelId)
+                if (existing) {
+                  if ((existing.channelId ?? null) === channelId) {
+                    return
+                  }
+                  targetWorkspaceId = workspaceId
+                  targetTabId = tabId
+                  break
+                }
+              }
+              if (targetWorkspaceId) break
+            }
+
+            if (!targetWorkspaceId || !targetTabId) {
+              return
+            }
+
+            const wsId = targetWorkspaceId
+            const tId = targetTabId
+            set(state => {
+              const workspace = state.workspaces.get(wsId)
+              const panel = workspace?.layout.tabs.get(tId)?.panels.get(panelId)
+              if (!workspace || !panel) return
+              if (channelId === null) {
+                delete panel.channelId
+              } else {
+                panel.channelId = channelId
+              }
+              workspace.timeLastSaved = Date.now()
+            })
+          },
+
+          getPanelChannel: (panelId: string) => {
+            for (const workspace of get().workspaces.values()) {
+              for (const tab of workspace.layout.tabs.values()) {
+                const panel = tab.panels.get(panelId)
+                if (panel) {
+                  return panel.channelId ?? null
+                }
+              }
+            }
+            return null
           },
 
           // Layout management
