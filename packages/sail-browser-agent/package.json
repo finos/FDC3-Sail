@@ -30,10 +30,10 @@
     "expect": "^30.2.0",
     "jsdom": "^26.1.0",
     "lodash": "^4.17.23",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.16"
   },
   "dependencies": {
-    "@finos/fdc3": "^3.0.0",
+    "@finos/fdc3": "^3.0.1",
     "@finos/fdc3-schema": "^3.0.0",
     "@finos/sail-headless-agent": "*"
   },
