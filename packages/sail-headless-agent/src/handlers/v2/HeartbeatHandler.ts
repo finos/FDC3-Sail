@@ -77,6 +77,7 @@ export class HeartbeatHandler implements MessageHandler {
                 this.log(
                   `No heartbeat from ${app.instanceId} for ${timeSinceLastHeartbeat}ms. App is considered terminated.`,
                 )
+                this.lastHeartbeats.delete(app.instanceId)
                 sc.heartbeatActivity(
                   app.instanceId,
                   HeartbeatActivityEvent.NotRespondingAfterDeadTime,
@@ -130,6 +131,7 @@ export class HeartbeatHandler implements MessageHandler {
     if (msg.type == "WCP6Goodbye") {
       const app = sc.getInstanceDetails(from)
       if (app) {
+        this.lastHeartbeats.delete(app.instanceId)
         sc.setAppState(from, State.Terminated)
       }
     }
@@ -151,6 +153,9 @@ export class HeartbeatHandler implements MessageHandler {
     if (e.type === "shutdown") {
       if (this.fdc3Instances.includes(i)) {
         this.fdc3Instances.splice(this.fdc3Instances.indexOf(i), 1)
+      }
+      if (this.fdc3Instances.length === 0) {
+        this.lastHeartbeats.clear()
       }
     }
   }

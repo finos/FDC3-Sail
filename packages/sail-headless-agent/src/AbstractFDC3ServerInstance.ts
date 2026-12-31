@@ -314,6 +314,7 @@ export abstract class AbstractFDC3ServerInstance implements FDC3ServerInstance {
     })
 
     // Clean up state entries
+    delete this.currentChannels[instanceId]
     this.removeContextListenersByInstance(instanceId)
     this.removePrivateChannelEventListenersByInstance(instanceId)
     this.removeDesktopAgentEventListenersByInstance(instanceId)

@@ -123,7 +123,13 @@ export class OpenHandler implements MessageHandler {
     }
   }
 
-  filterPublicDetails(appD: DirectoryApp, appID: AppIdentifier): AppMetadata {
+  filterPublicDetails(appD: DirectoryApp | undefined, appID: AppIdentifier): AppMetadata {
+    if (!appD) {
+      return {
+        appId: appID.appId,
+        instanceId: appID.instanceId,
+      }
+    }
     return {
       appId: appD.appId,
       name: appD.name,

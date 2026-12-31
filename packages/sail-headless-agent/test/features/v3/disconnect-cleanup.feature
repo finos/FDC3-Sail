@@ -64,3 +64,15 @@ Scenario: Disconnecting from the DA when subscribed to a private channel channel
       | msg.matches_type                 | msg.payload.privateChannelId | msg.payload.contextType | to.appId | to.instanceId |
       | privateChannelOnUnsubscribeEvent | {channel1Id}                 | fdc3.instrument         | App2     | a2            |
       | privateChannelOnDisconnectEvent  | {channel1Id}                 | {null}                  | App2     | a2            |
+
+  Scenario: Disconnecting clears the app current user channel so a reconnecting instance starts with no channel
+    Given A newly instantiated FDC3 Server
+    And "App2/a2" is opened with connection id "a2"
+    When "App2/a2" joins user channel "one"
+    And "App2/a2" is closed
+    And "App2/a2" is opened with connection id "a2"
+    And "App2/a2" gets the current user channel
+    Then messaging will have outgoing posts
+      | msg.matches_type          | msg.payload.channel | to.instanceId |
+      | joinUserChannelResponse   | {null}              | a2            |
+      | getCurrentChannelResponse | {null}              | a2            |

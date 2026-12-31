@@ -121,3 +121,10 @@ Feature: Opening and Requesting App Details
     Then messaging will have outgoing posts
       | msg.type        | msg.payload.error | to.instanceId |
       | closeResponse   | ErrorOnClose      | a2            |
+
+  Scenario: Looking up DesktopAgent metadata for an app absent from the directory
+    Given "unregisteredApp/u1" is opened with connection id "u1"
+    When "unregisteredApp/u1" requests info on the DesktopAgent
+    Then messaging will have outgoing posts
+      | msg.payload.implementationMetadata.provider | msg.payload.implementationMetadata.appMetadata.appId | to.instanceId | msg.matches_type |
+      | cucumber-provider                           | unregisteredApp                                      | u1            | getInfoResponse  |
