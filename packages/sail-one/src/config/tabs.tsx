@@ -1,4 +1,4 @@
-import { useEffect, useState, type DragEvent } from "react"
+import { useState, type DragEvent } from "react"
 import { GripVertical, Pipette } from "lucide-react"
 import { getClientState, type TabDetail } from "../state"
 import styles from "./styles.module.css"
@@ -113,13 +113,14 @@ function TabItem({
   onDragEnd: () => void
 }) {
   const [title, setTitle] = useState(d.id)
+  const [prevId, setPrevId] = useState(d.id)
+  if (prevId !== d.id) {
+    setPrevId(d.id)
+    setTitle(d.id)
+  }
   const isDragging = dragId === d.id
   const showBefore = dropTarget?.id === d.id && dropTarget.place === "before"
   const showAfter = dropTarget?.id === d.id && dropTarget.place === "after"
-
-  useEffect(() => {
-    setTitle(d.id)
-  }, [d.id])
 
   return (
     <article
@@ -181,7 +182,17 @@ function TabItem({
                 value={title}
                 onChange={e => setTitle(e.target.value)}
                 onBlur={() => {
-                  void getClientState().renameTab(d.id, title)
+                  const trimmed = title.trim()
+                  if (!trimmed || trimmed === d.id) {
+                    setTitle(d.id)
+                    return
+                  }
+                  void getClientState()
+                    .renameTab(d.id, title)
+                    .then(() => {
+                      // If renameTab rejected (e.g. duplicate name), snap input back to d.id.
+                      setTitle(d.id)
+                    })
                 }}
               />
             </label>
