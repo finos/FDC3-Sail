@@ -30,6 +30,7 @@ export interface Grid {
 export interface Workspace {
   uuid: string
   name: string
+  description?: string
   timeLastSaved: number
   layout: Grid
 }
@@ -41,7 +42,12 @@ interface WorkspaceState {
 
 interface WorkspaceActions {
   // Workspace management
-  createWorkspace: (name: string) => Workspace
+  createWorkspace: (name: string, description?: string) => Workspace
+  duplicateWorkspace: (
+    workspaceId: string,
+    name: string,
+    description?: string,
+  ) => Workspace | undefined
   deleteWorkspace: (workspaceId: string) => void
   setActiveWorkspace: (workspaceId: string) => void
   updateWorkspaceName: (workspaceId: string, name: string) => void
@@ -76,6 +82,34 @@ export interface WorkspaceStore extends WorkspaceState, WorkspaceActions {}
 // Helper function to generate UUIDs
 const generateUUID = (): string => {
   return crypto.randomUUID()
+}
+
+/**
+ * Recursively remap serialized Dockview layout keys and string values using exact-match
+ * replacement (never substring replacement, since panel ids can share prefixes).
+ */
+export function remapDockviewLayoutPanelIds(
+  layout: unknown,
+  panelIdMap: ReadonlyMap<string, string>,
+): unknown {
+  if (layout === null || layout === undefined) {
+    return layout
+  }
+  if (typeof layout === "string") {
+    return panelIdMap.get(layout) ?? layout
+  }
+  if (Array.isArray(layout)) {
+    return layout.map(item => remapDockviewLayoutPanelIds(item, panelIdMap))
+  }
+  if (typeof layout === "object") {
+    const out: Record<string, unknown> = {}
+    for (const [key, value] of Object.entries(layout as Record<string, unknown>)) {
+      const nextKey = panelIdMap.get(key) ?? key
+      out[nextKey] = remapDockviewLayoutPanelIds(value, panelIdMap)
+    }
+    return out
+  }
+  return layout
 }
 
 // Create default empty workspace
@@ -180,14 +214,25 @@ export const createWorkspaceStore = () =>
           activeWorkspaceId: defaultWorkspace.uuid,
 
           // Workspace management
-          createWorkspace: (name: string) => {
-            const workspace = {
+          createWorkspace: (name: string, description?: string) => {
+            const defaultTabId = generateUUID()
+            const workspace: Workspace = {
               uuid: generateUUID(),
               name,
+              ...(description ? { description } : {}),
               timeLastSaved: Date.now(),
               layout: {
-                tabs: new Map(),
-                activeTabId: "",
+                tabs: new Map([
+                  [
+                    defaultTabId,
+                    {
+                      tabId: defaultTabId,
+                      name: "Main",
+                      panels: new Map(),
+                    },
+                  ],
+                ]),
+                activeTabId: defaultTabId,
                 dockviewLayout: null,
               },
             }
@@ -197,6 +242,63 @@ export const createWorkspaceStore = () =>
             })
 
             return workspace
+          },
+
+          duplicateWorkspace: (workspaceId: string, name: string, description?: string) => {
+            const source = get().workspaces.get(workspaceId)
+            if (!source) {
+              return undefined
+            }
+
+            const tabIdMap = new Map<string, string>()
+            const panelIdMap = new Map<string, string>()
+            const clonedTabs = new Map<string, Tab>()
+
+            for (const [oldTabId, tab] of source.layout.tabs) {
+              const newTabId = generateUUID()
+              tabIdMap.set(oldTabId, newTabId)
+
+              const clonedPanels = new Map<string, Panel>()
+              for (const [oldPanelId, panel] of tab.panels) {
+                const newPanelId = generateUUID()
+                panelIdMap.set(oldPanelId, newPanelId)
+                clonedPanels.set(newPanelId, {
+                  ...panel,
+                  panelId: newPanelId,
+                })
+              }
+
+              clonedTabs.set(newTabId, {
+                tabId: newTabId,
+                name: tab.name,
+                panels: clonedPanels,
+              })
+            }
+
+            const firstTabId = clonedTabs.keys().next().value ?? ""
+            const nextActiveTabId = tabIdMap.get(source.layout.activeTabId) ?? firstTabId
+            const resolvedDescription = description ?? source.description
+
+            const clonedWorkspace: Workspace = {
+              uuid: generateUUID(),
+              name,
+              ...(resolvedDescription ? { description: resolvedDescription } : {}),
+              timeLastSaved: Date.now(),
+              layout: {
+                tabs: clonedTabs,
+                activeTabId: nextActiveTabId,
+                dockviewLayout: remapDockviewLayoutPanelIds(
+                  source.layout.dockviewLayout,
+                  panelIdMap,
+                ),
+              },
+            }
+
+            set(state => {
+              state.workspaces.set(clonedWorkspace.uuid, clonedWorkspace)
+            })
+
+            return clonedWorkspace
           },
 
           deleteWorkspace: (workspaceId: string) =>

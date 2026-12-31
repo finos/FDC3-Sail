@@ -110,11 +110,15 @@ const Layout = (props: DockviewSailProps) => {
       })
 
       // Use setTimeout to allow layout change events to settle before re-enabling saves
-      setTimeout(() => {
+      const restoreTimer = setTimeout(() => {
         isRestoringRef.current = false
       }, 200)
 
       console.log("Layout state restored successfully")
+      return () => {
+        clearTimeout(restoreTimer)
+        isRestoringRef.current = false
+      }
     } catch (error) {
       console.warn("Failed to restore layout state:", error)
       isRestoringRef.current = false
@@ -129,9 +133,11 @@ const Layout = (props: DockviewSailProps) => {
       return
     }
 
+    let disposed = false
+
     const saveState = () => {
-      // Don't save during restoration to prevent loops
-      if (isRestoringRef.current) {
+      // Don't save during restoration or unmount to prevent loops or clobbering saved state
+      if (disposed || isRestoringRef.current) {
         return
       }
 
@@ -171,6 +177,9 @@ const Layout = (props: DockviewSailProps) => {
         saveState()
       }),
       api.current.onDidRemovePanel(event => {
+        if (disposed) {
+          return
+        }
         // Clean up desktop agent registration and send WCP6Goodbye
         const panelId = event.id
         console.log(`[Layout] Panel removed: ${panelId}`)
@@ -213,7 +222,12 @@ const Layout = (props: DockviewSailProps) => {
       }),
     ]
 
-    return () => disposables.forEach(disposable => disposable.dispose())
+    return () => {
+      // React disposes parent passive effects before child DockviewReact teardown,
+      // preventing onDidRemovePanel from removing panels out of a saved workspace.
+      disposed = true
+      disposables.forEach(disposable => disposable.dispose())
+    }
   }, [
     mountedPanels,
     activeTabId,

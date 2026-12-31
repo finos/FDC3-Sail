@@ -9,11 +9,15 @@ import { QuickAccessPanel } from "./components/quick-access-panel"
 import { IntentResolverDialog } from "./components/intent-resolver"
 import { SailDesktopAgentProvider } from "./contexts"
 
+import { useWorkspaceStore } from "./stores/workspace-store"
+
 interface AppProps {
   agent: SailDesktopAgent
 }
 
 function App({ agent }: AppProps) {
+  const activeWorkspaceId = useWorkspaceStore(state => state.activeWorkspaceId)
+
   return (
     <SailDesktopAgentProvider agent={agent}>
       <ThemeProvider>
@@ -21,7 +25,8 @@ function App({ agent }: AppProps) {
           <AppSidebar />
           <main className="flex flex-1 flex-col overflow-hidden">
             <Workspace>
-              <Layout />
+              {/* Remount Dockview per workspace so outgoing workspace panels are not carried over. */}
+              <Layout key={activeWorkspaceId} />
             </Workspace>
           </main>
           <QuickAccessPanel />
