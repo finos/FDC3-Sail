@@ -42,7 +42,7 @@ export function ChannelMenu({
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent className="w-48 p-2" align="end">
-        <div className="flex flex-col gap-1">
+        <div role="menu" aria-label="User Channels" className="flex flex-col gap-1">
           <div className="px-2 py-1 text-xs font-medium text-muted-foreground">User Channels</div>
           {channels.map(channel => {
             const isSelected = selectedChannelId === channel.id
@@ -53,6 +53,8 @@ export function ChannelMenu({
               <button
                 key={channel.id}
                 type="button"
+                role="menuitemradio"
+                aria-checked={isSelected}
                 onClick={() => handleChannelClick(channel.id)}
                 className={`flex items-center gap-2 px-2 py-1.5 rounded-md text-sm transition-colors ${
                   isSelected ? "bg-accent" : "hover:bg-accent/50"
@@ -74,6 +76,7 @@ export function ChannelMenu({
               <hr className="my-1 border-border" />
               <button
                 type="button"
+                role="menuitem"
                 onClick={handleLeaveChannel}
                 className="flex items-center gap-2 px-2 py-1.5 rounded-md text-sm text-muted-foreground hover:bg-accent/50"
               >
