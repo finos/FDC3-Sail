@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { Check, AppWindow } from "lucide-react"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui"
 
@@ -11,6 +12,16 @@ import { useIntentResolverStore } from "../../contexts"
  */
 export function IntentResolverDialog() {
   const { isOpen, intentName, handlers, context, selectHandler, cancel } = useIntentResolverStore()
+  const [failedIcons, setFailedIcons] = useState<Record<string, true>>({})
+  const [prevRequestId, setPrevRequestId] = useState<string | null>(null)
+  const requestKey = `${intentName ?? ""}:${handlers.length}`
+
+  if (prevRequestId !== requestKey) {
+    setPrevRequestId(requestKey)
+    if (Object.keys(failedIcons).length > 0) {
+      setFailedIcons({})
+    }
+  }
 
   // Get context type for display
   const contextType =
@@ -35,53 +46,58 @@ export function IntentResolverDialog() {
         </SheetHeader>
 
         <div className="grid gap-2 py-2 max-h-[40vh] overflow-y-auto">
-          {handlers.map(handler => (
-            <button
-              key={handler.instanceId || handler.appId}
-              onClick={() => selectHandler(handler)}
-              className="flex items-center gap-3 p-3 rounded-lg border border-border hover:bg-accent hover:border-accent-foreground/20 transition-colors text-left group"
-            >
-              {/* App icon or fallback */}
-              <div className="flex-shrink-0 size-10 rounded-lg bg-muted flex items-center justify-center overflow-hidden">
-                {handler.appIcon ? (
-                  <img
-                    src={handler.appIcon}
-                    alt=""
-                    className="size-full object-cover"
-                    onError={e => {
-                      // Fallback to icon on error
-                      e.currentTarget.style.display = "none"
-                    }}
-                  />
-                ) : (
-                  <AppWindow className="size-5 text-muted-foreground" />
-                )}
-              </div>
+          {handlers.map((handler, index) => {
+            const handlerKey = `${handler.appId}::${handler.instanceId ?? index}`
+            const showIcon = Boolean(handler.appIcon) && !failedIcons[handlerKey]
 
-              {/* App info */}
-              <div className="flex-1 min-w-0">
-                <div className="font-medium truncate">{handler.appName || handler.appId}</div>
-                <div className="text-sm text-muted-foreground">
-                  {handler.isRunning ? (
-                    <span className="flex items-center gap-1">
-                      <span className="inline-block size-2 rounded-full bg-green-500" />
-                      Running instance
-                    </span>
+            return (
+              <button
+                key={handlerKey}
+                type="button"
+                onClick={() => selectHandler(handler)}
+                className="flex items-center gap-3 p-3 rounded-lg border border-border hover:bg-accent hover:border-accent-foreground/20 transition-colors text-left group"
+              >
+                {/* App icon or fallback */}
+                <div className="flex-shrink-0 size-10 rounded-lg bg-muted flex items-center justify-center overflow-hidden">
+                  {showIcon ? (
+                    <img
+                      src={handler.appIcon}
+                      alt=""
+                      className="size-full object-cover"
+                      onError={() => {
+                        setFailedIcons(prev => ({ ...prev, [handlerKey]: true }))
+                      }}
+                    />
                   ) : (
-                    <span className="flex items-center gap-1">
-                      <span className="inline-block size-2 rounded-full bg-gray-400" />
-                      Will launch app
-                    </span>
+                    <AppWindow className="size-5 text-muted-foreground" />
                   )}
                 </div>
-              </div>
 
-              {/* Selection indicator */}
-              <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-                <Check className="size-5 text-primary" />
-              </div>
-            </button>
-          ))}
+                {/* App info */}
+                <div className="flex-1 min-w-0">
+                  <div className="font-medium truncate">{handler.appName || handler.appId}</div>
+                  <div className="text-sm text-muted-foreground">
+                    {handler.isRunning ? (
+                      <span className="flex items-center gap-1">
+                        <span className="inline-block size-2 rounded-full bg-green-500" />
+                        Running instance
+                      </span>
+                    ) : (
+                      <span className="flex items-center gap-1">
+                        <span className="inline-block size-2 rounded-full bg-gray-400" />
+                        Will launch app
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Selection indicator */}
+                <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Check className="size-5 text-primary" />
+                </div>
+              </button>
+            )
+          })}
         </div>
 
         {handlers.length === 0 && (
@@ -92,6 +108,7 @@ export function IntentResolverDialog() {
 
         <div className="pt-4 border-t border-border">
           <button
+            type="button"
             onClick={cancel}
             className="w-full py-2 px-4 rounded-md text-sm text-muted-foreground hover:bg-muted transition-colors"
           >

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useMemo, useState } from "react"
 import type { BrowserTypes } from "@finos/fdc3"
 
 import { useSailDesktopAgent, useConnectionStore } from "../contexts"
@@ -14,10 +14,15 @@ export function ChannelSelector({ instanceId }: ChannelSelectorProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [prevInstanceId, setPrevInstanceId] = useState(instanceId)
+
+  if (prevInstanceId !== instanceId) {
+    setPrevInstanceId(instanceId)
+    setIsOpen(false)
+    setError(null)
+  }
 
   const agent = useSailDesktopAgent()
-  const agentRef = useRef(agent)
-  agentRef.current = agent
 
   // Subscribe to connection-store push updates (channelChanged) — not agent state snapshots.
   const connection = useConnectionStore(state => state.connections.get(instanceId))
@@ -25,27 +30,15 @@ export function ChannelSelector({ instanceId }: ChannelSelectorProps) {
 
   const channels = useMemo<BrowserTypes.Channel[]>(() => {
     try {
-      return agentRef.current.channels.getUserChannels()
+      return agent.channels.getUserChannels()
     } catch (err) {
       console.error("[ChannelSelector] Failed to get user channels:", err)
       return []
     }
-    // User channels are fixed at Desktop Agent construction.
-  }, [])
+  }, [agent])
 
   const currentChannel = channels.find(channel => channel.id === currentChannelId)
   const currentColor = currentChannel?.displayMetadata?.color ?? "var(--muted-foreground)"
-
-  useEffect(() => {
-    if (!connection) {
-      setIsOpen(false)
-    }
-  }, [connection])
-
-  useEffect(() => {
-    setIsOpen(false)
-    setError(null)
-  }, [instanceId])
 
   const handleSelectChannel = (channelId: string | null) => {
     void (async () => {
@@ -54,7 +47,7 @@ export function ChannelSelector({ instanceId }: ChannelSelectorProps) {
 
       try {
         // channels.changeAppChannel resolves after onAppChannelChange push; store updates via apps/channels subscriptions.
-        await agentRef.current.channels.changeAppChannel(instanceId, channelId)
+        await agent.channels.changeAppChannel(instanceId, channelId)
         setIsOpen(false)
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to change channel")
@@ -65,6 +58,7 @@ export function ChannelSelector({ instanceId }: ChannelSelectorProps) {
   }
 
   const channelLabel = currentChannel?.displayMetadata?.name ?? "No channel"
+  const menuOpen = isOpen && Boolean(connection)
 
   const trigger = (
     <button
@@ -93,7 +87,7 @@ export function ChannelSelector({ instanceId }: ChannelSelectorProps) {
       channels={channels}
       selectedChannelId={currentChannelId}
       onChannelSelect={handleSelectChannel}
-      open={isOpen}
+      open={menuOpen}
       onOpenChange={setIsOpen}
       error={error}
       onDismissError={() => setError(null)}
