@@ -20,6 +20,8 @@ export interface WCPHandshakeContext extends WCPRoutingContext {
    * Per-connection wire version is negotiated from WCP1Hello against this cap.
    */
   maxFdc3Version: string
+  /** Pending WCP4 validation timeout handles keyed by temp instanceId. */
+  handshakeTimeouts?: Map<string, ReturnType<typeof setTimeout>>
 }
 
 /**
@@ -120,11 +122,23 @@ export function handleWCP1Hello(
 
   // Send WCP3Handshake to app with port1
   // event.source is validated above, safe to cast
-  ;(event.source as Window).postMessage(handshake, event.origin, [channel.port1])
+  try {
+    ;(event.source as Window).postMessage(handshake, event.origin, [channel.port1])
+  } catch (error) {
+    // Roll back registry state before disconnecting so onDisconnect does not
+    // treat a failed WCP3 postMessage as a live-instance teardown.
+    context.connectionRegistry.connections.delete(instanceId)
+    context.connectionRegistry.messagePortTransports.delete(instanceId)
+    context.connectionRegistry.transportToInstanceId.delete(appTransport)
+    appTransport.disconnect()
+    channel.port1.close()
+    throw error
+  }
 
   // Set timeout to clean up stale connections that don't complete WCP4 validation
   // If appId is still "unknown" after timeout, the handshake failed
-  setTimeout(() => {
+  const timeoutId = setTimeout(() => {
+    context.handshakeTimeouts?.delete(instanceId)
     const connection = context.connectionRegistry.connections.get(instanceId)
     if (connection && connection.appId === "unknown") {
       context.logger.warn(
@@ -134,6 +148,7 @@ export function handleWCP1Hello(
       context.emit("handshakeFailed", new Error("WCP4 validation timeout"), connectionAttemptUuid)
     }
   }, context.options.handshakeTimeout)
+  context.handshakeTimeouts?.set(instanceId, timeoutId)
 
   // Note: appConnected event will be fired after WCP4 validation by Desktop Agent
 }

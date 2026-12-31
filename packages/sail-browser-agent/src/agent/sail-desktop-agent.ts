@@ -415,9 +415,18 @@ export class SailDesktopAgent<TEdge extends AgentAppConnection = BrowserAppConne
     // Pending before launch so WCP1 can race the browsing context safely.
     this.registerPendingHostInstance({ appId: appIdentifier.appId, instanceId })
 
-    const launched = await this.appLauncher.launch(payload, catalogApps[0] as AppMetadata)
+    let launched: BrowserTypes.AppIdentifier
+    try {
+      launched = await this.appLauncher.launch(payload, catalogApps[0] as AppMetadata)
+    } catch (error) {
+      await this.setAppState(instanceId, State.Terminated)
+      this.forgetHostWindow(instanceId)
+      throw error
+    }
+
     const id = launched.instanceId ?? instanceId
     if (id !== instanceId) {
+      await this.setAppState(instanceId, State.Terminated)
       this.registerPendingHostInstance({ appId: launched.appId, instanceId: id })
     }
 

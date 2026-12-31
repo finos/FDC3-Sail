@@ -67,6 +67,7 @@ export class BrowserAppConnection extends AppConnectionEventEmitter {
   private boundHandleWindowMessage = this.handleWindowMessage.bind(this)
   private pendingIntentResolutions = new Map<string, PendingIntentResolution>()
   private pendingDisconnects = new Map<string, ReturnType<typeof setTimeout>>()
+  private handshakeTimeouts = new Map<string, ReturnType<typeof setTimeout>>()
   private recentlyDisconnected = new Map<
     string,
     { metadata: AppConnectionMetadata; disconnectedAt: number }
@@ -157,9 +158,28 @@ export class BrowserAppConnection extends AppConnectionEventEmitter {
       this.cleanupInterval = undefined
     }
 
-    for (const [instanceId] of this.connectionRegistry.connections) {
+    for (const timeoutId of this.handshakeTimeouts.values()) {
+      clearTimeout(timeoutId)
+    }
+    this.handshakeTimeouts.clear()
+
+    for (const instanceId of Array.from(this.connectionRegistry.connections.keys())) {
       this.disconnectApp(instanceId)
     }
+
+    for (const timeoutId of this.pendingDisconnects.values()) {
+      clearTimeout(timeoutId)
+    }
+    this.pendingDisconnects.clear()
+
+    for (const pending of this.pendingIntentResolutions.values()) {
+      clearTimeout(pending.timeoutId)
+      pending.reject(new Error("BrowserAppConnection stopped"))
+    }
+    this.pendingIntentResolutions.clear()
+
+    this.recentlyDisconnected.clear()
+    this.handshakeRouting.clear()
 
     this.isStarted = false
   }
@@ -333,6 +353,7 @@ export class BrowserAppConnection extends AppConnectionEventEmitter {
       connectionRegistry: this.connectionRegistry,
       options: this.options,
       pendingDisconnects: this.pendingDisconnects,
+      handshakeTimeouts: this.handshakeTimeouts,
       recentlyDisconnected: this.recentlyDisconnected,
       handshakeRouting: this.handshakeRouting,
       emit: this.emit.bind(this),
@@ -347,6 +368,7 @@ export class BrowserAppConnection extends AppConnectionEventEmitter {
       options: this.options,
       logPayloadDetail: this.logPayloadDetail,
       maxFdc3Version: this.fdc3Version,
+      handshakeTimeouts: this.handshakeTimeouts,
     }
   }
 }
