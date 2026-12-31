@@ -6,6 +6,17 @@ import { useState } from "react"
 import type { AugmentedAppIntent, AugmentedAppMetadata } from "./types"
 import type { TabDetail } from "../state"
 import { DEFAULT_ICON, getIcon } from "../icon/app-icon"
+import {
+  generateStartState,
+  generateUniqueExistingAppIntents,
+  generateUniqueNewAppIntents,
+  isSameAppTarget,
+  relevantApps,
+  selectResolverChannel,
+  selectResolverIntent,
+  selectResolverMode,
+  type ResolverState,
+} from "./resolver-state"
 
 import Color from "color"
 
@@ -23,13 +34,6 @@ function selectHighestContrast(bgColorCSS: string, ...candidates: string[]) {
     }
   }
   return bestCandidate
-}
-
-type State = {
-  newApps: boolean
-  chosenIntent: string | null
-  chosenApp: AppIdentifier | null
-  channelId: string | null
 }
 
 const LineItemComponent = ({
@@ -52,7 +56,7 @@ const LineItemComponent = ({
 
   return (
     <div
-      className={`${styles.lineItem} ${selected ? styles.highlightedLineItem : null}`}
+      className={`${styles.lineItem} ${selected ? styles.highlightedLineItem : ""}`}
       onClick={() => {
         setState(li)
       }}
@@ -80,101 +84,8 @@ function getFirstIcon(a: AugmentedAppMetadata): string {
   return getIcon(a)
 }
 
-function relevantApps(
-  a: AugmentedAppIntent,
-  newApps: boolean,
-  currentChannel: string | null,
-): AugmentedAppIntent | null {
-  const out: AugmentedAppIntent = {
-    intent: a.intent,
-    apps: a.apps
-      .filter(x => (newApps ? !x.instanceId : x.instanceId))
-      .filter(x => {
-        if (!newApps) {
-          // only show apps that are in the current channel
-          return x.channelData?.id === currentChannel
-        } else {
-          return true
-        }
-      }),
-  }
-
-  if (out.apps.length == 0) {
-    return null
-  } else {
-    return out
-  }
-}
-
-function firstApp(
-  appIntents: AugmentedAppIntent[],
-  intent: string,
-  newApps: boolean,
-  currentChannel: string | null,
-): AppIdentifier | null {
-  const relevant = appIntents
-    .filter(a => a.intent.name === intent)
-    .map(a => relevantApps(a, newApps, currentChannel))
-    .filter(a => a != null)
-    .flatMap(a => a.apps)
-
-  if (relevant.length == 0) {
-    return null
-  } else {
-    return relevant[0]!
-  }
-}
-
 function getAppTitle(app: AugmentedAppMetadata): string {
   return app.instanceTitle ?? `New ${app.title}`
-}
-
-function generateUniqueExistingAppIntents(
-  appIntents: AugmentedAppIntent[],
-  currentChannel: string | null,
-): Intent[] {
-  return appIntents
-    .filter(a => relevantApps(a, false, currentChannel) != null)
-    .map(a => a.intent.name)
-    .filter((v, i, a) => a.indexOf(v) === i)
-    .sort()
-}
-
-function generateUniqueNewAppIntents(
-  appIntents: AugmentedAppIntent[],
-  currentChannel: string | null,
-): Intent[] {
-  return appIntents
-    .filter(a => relevantApps(a, true, currentChannel) != null)
-    .map(a => a.intent.name)
-    .filter((v, i, a) => a.indexOf(v) === i)
-    .sort()
-}
-
-export function generateStartState(
-  appIntents: AugmentedAppIntent[],
-  currentChannel: string | null,
-): State {
-  const uniqueExistingAppIntents = generateUniqueExistingAppIntents(appIntents, currentChannel)
-  const uniqueNewAppIntents = generateUniqueNewAppIntents(appIntents, currentChannel)
-
-  if (uniqueExistingAppIntents.length > 0) {
-    const intent = uniqueExistingAppIntents[0]!
-    return {
-      newApps: false,
-      chosenApp: firstApp(appIntents, intent, false, currentChannel),
-      chosenIntent: intent,
-      channelId: currentChannel,
-    }
-  }
-
-  const intent = uniqueNewAppIntents[0] ?? null
-  return {
-    newApps: true,
-    chosenApp: intent ? firstApp(appIntents, intent, true, currentChannel) : null,
-    chosenIntent: intent,
-    channelId: currentChannel,
-  }
 }
 
 export const ResolverPanel = ({
@@ -196,7 +107,7 @@ export const ResolverPanel = ({
     chosenChannel: string | null,
   ) => void
 }) => {
-  const [state, setState]: [State, (x: State) => void] = useState(
+  const [state, setState]: [ResolverState, (x: ResolverState) => void] = useState(
     generateStartState(appIntents, currentChannel),
   )
 
@@ -219,14 +130,7 @@ export const ResolverPanel = ({
             <div
               className={` ${styles.choiceBox} ${state.newApps ? "" : styles.highlightedChoiceBox} ${uniqueExistingAppIntents.length > 0 ? styles.activeChoiceBox : styles.inactiveChoiceBox}`}
               onClick={() => {
-                if (state.newApps && uniqueExistingAppIntents.length > 0) {
-                  setState({
-                    chosenApp: null,
-                    chosenIntent: state.chosenIntent,
-                    newApps: false,
-                    channelId: state.channelId,
-                  })
-                }
+                setState(selectResolverMode(appIntents, state, false))
               }}
             >
               Use An Existing App
@@ -234,14 +138,7 @@ export const ResolverPanel = ({
             <div
               className={` ${styles.choiceBox} ${state.newApps ? styles.highlightedChoiceBox : ""}`}
               onClick={() => {
-                if (!state.newApps) {
-                  setState({
-                    chosenIntent: state.chosenIntent,
-                    chosenApp: null,
-                    newApps: true,
-                    channelId: state.channelId,
-                  })
-                }
+                setState(selectResolverMode(appIntents, state, true))
               }}
             >
               Open A New App
@@ -257,12 +154,7 @@ export const ResolverPanel = ({
                   background={c.background}
                   icon={c.icon}
                   setState={() => {
-                    setState({
-                      newApps: state.newApps,
-                      chosenIntent: state.chosenIntent,
-                      chosenApp: state.chosenApp,
-                      channelId: c.id,
-                    })
+                    setState(selectResolverChannel(appIntents, state, c.id))
                   }}
                   isSelected={() => c.id === state.channelId}
                 />
@@ -274,12 +166,7 @@ export const ResolverPanel = ({
                 background={null}
                 icon={"/icons/logo/logo.svg"}
                 setState={() => {
-                  setState({
-                    newApps: state.newApps,
-                    chosenIntent: state.chosenIntent,
-                    chosenApp: state.chosenApp,
-                    channelId: null,
-                  })
+                  setState(selectResolverChannel(appIntents, state, null))
                 }}
                 isSelected={() => state.channelId === null}
               />
@@ -293,14 +180,7 @@ export const ResolverPanel = ({
                   background={null}
                   text={i}
                   setState={a => {
-                    if (state.chosenIntent != i) {
-                      setState({
-                        newApps: state.newApps,
-                        chosenIntent: a as string,
-                        chosenApp: null,
-                        channelId: state.channelId,
-                      })
-                    }
+                    setState(selectResolverIntent(appIntents, state, a as string))
                   }}
                   isSelected={a => a === state.chosenIntent}
                 />
@@ -314,13 +194,13 @@ export const ResolverPanel = ({
                 .flatMap(a => a.apps)
                 .map(i => (
                   <LineItemComponent
-                    key={i.appId + i.instanceId}
+                    key={`${i.appId}::${i.instanceId ?? "new"}`}
                     li={i}
                     text={getAppTitle(i)}
                     icon={getFirstIcon(i)}
                     background={null}
                     setState={a => setState({ ...state, chosenApp: a as AppIdentifier })}
-                    isSelected={a => a === state.chosenApp}
+                    isSelected={a => isSameAppTarget(a as AppIdentifier, state.chosenApp)}
                   />
                 ))}
             </div>

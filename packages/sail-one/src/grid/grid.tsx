@@ -100,7 +100,9 @@ function TabGrid({
 
     const grid = GridStack.init({ ...gridOptions }, container)
     gridRef.current = grid
-    gridByTabId.current.set(tabId, grid)
+    const grids = gridByTabId.current
+    const items = itemRefs.current
+    grids.set(tabId, grid)
 
     const persistPanelGeometry = (element: GridItemHTMLElement) => {
       const node = element.gridstackNode
@@ -177,10 +179,10 @@ function TabGrid({
     })
 
     return () => {
-      gridByTabId.current.delete(tabId)
+      grids.delete(tabId)
       grid.destroy(false)
       gridRef.current = null
-      itemRefs.current.clear()
+      items.clear()
     }
   }, [cs, tabId, dropTargetTabId, gridByTabId])
 

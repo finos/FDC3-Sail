@@ -175,14 +175,21 @@ export class PlatformClientState implements ClientState {
     }
 
     const migratedTabs = migrateTabColors(stored.tabs)
+    const validActiveTabId = migratedTabs.some(t => t.id === stored.activeTabId)
+      ? stored.activeTabId!
+      : migratedTabs[0]!.id
+
     this.tabs = migratedTabs
     this.panels = stored.panels ?? []
-    this.activeTabId = stored.activeTabId ?? migratedTabs[0]!.id
+    this.activeTabId = validActiveTabId
     this.userSessionId = stored.userSessionId ?? this.userSessionId
     this.directories = stored.directories ?? []
     this.customApps = stored.customApps ?? []
 
-    if (JSON.stringify(migratedTabs) !== JSON.stringify(stored.tabs)) {
+    if (
+      validActiveTabId !== stored.activeTabId ||
+      JSON.stringify(migratedTabs) !== JSON.stringify(stored.tabs)
+    ) {
       await this.saveState()
     }
   }
@@ -224,6 +231,9 @@ export class PlatformClientState implements ClientState {
   }
 
   async setActiveTabId(id: string): Promise<void> {
+    if (!this.tabs.some(t => t.id === id)) {
+      return
+    }
     this.activeTabId = id
     await this.saveState()
   }

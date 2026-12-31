@@ -116,4 +116,60 @@ describe("PlatformClientState", () => {
 
     expect(state.getTabs().length).toBeGreaterThan(0)
   })
+
+  it("repairs stale activeTabId on load and ignores unknown tab ids in setActiveTabId", async () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        tabs: [
+          {
+            id: "Alpha",
+            icon: "/icons/tabs/noun-airplane-3707662.svg",
+            background: "#0061F2",
+          },
+          {
+            id: "Beta",
+            icon: "/icons/tabs/noun-camera-3707659.svg",
+            background: "#FF5A1F",
+          },
+        ],
+        panels: [],
+        activeTabId: "DeletedTab",
+        userSessionId: "user-fixed",
+        directories: [],
+        customApps: [],
+      }),
+    )
+
+    const state = await loadedState()
+    expect(state.getActiveTab().id).toBe("Alpha")
+
+    await state.setActiveTabId("NonExistent")
+    expect(state.getActiveTab().id).toBe("Alpha")
+
+    await state.setActiveTabId("Beta")
+    expect(state.getActiveTab().id).toBe("Beta")
+  })
+
+  it("renameTab updates panels and activeTabId and reorderTab moves tabs accurately", async () => {
+    const state = await loadedState()
+    state.newPanel(
+      {
+        appId: "demo",
+        name: "Demo",
+        title: "Demo",
+        type: "web",
+        details: { url: "https://app.example/" },
+      },
+      "p1",
+      "Demo",
+    )
+
+    await state.renameTab("One", "Primary")
+    expect(state.getActiveTab().id).toBe("Primary")
+    expect(state.getPanels()[0]?.tabId).toBe("Primary")
+
+    await state.reorderTab("Three", "Primary", "before")
+    expect(state.getTabs().map(t => t.id)).toEqual(["Three", "Primary", "Two"])
+  })
 })
