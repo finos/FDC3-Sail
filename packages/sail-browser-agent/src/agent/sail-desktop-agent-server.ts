@@ -171,9 +171,16 @@ export abstract class SailDesktopAgentServer extends AbstractFDC3ServerInstance 
       state: State.Pending,
       fdc3Version: toFdc3ApiVersion(this.implementationMetadata.fdc3Version),
     })
-    const launched = await this.appLauncher.launch(payload, catalogApps[0] as AppMetadata)
+    let launched: BrowserTypes.AppIdentifier
+    try {
+      launched = await this.appLauncher.launch(payload, catalogApps[0] as AppMetadata)
+    } catch (error) {
+      await this.setAppState(instanceId, State.Terminated)
+      throw error
+    }
     const id = launched.instanceId ?? instanceId
     if (id !== instanceId) {
+      await this.setAppState(instanceId, State.Terminated)
       this.setInstanceDetails(id, {
         appId: launched.appId,
         instanceId: id,

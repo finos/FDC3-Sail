@@ -37,10 +37,20 @@ function cancelPendingDisconnect(context: AppConnectionContext, instanceId: stri
   return true
 }
 
+function cancelPendingHandshakeTimeout(context: AppConnectionContext, instanceId: string): void {
+  const handshakeTimeout = context.handshakeTimeouts?.get(instanceId)
+  if (!handshakeTimeout) {
+    return
+  }
+  clearTimeout(handshakeTimeout)
+  context.handshakeTimeouts?.delete(instanceId)
+}
+
 export interface AppConnectionContext {
   connectionRegistry: AppConnectionRegistry
   options: Required<AppConnectionOptions>
   pendingDisconnects: Map<string, ReturnType<typeof setTimeout>>
+  handshakeTimeouts?: Map<string, ReturnType<typeof setTimeout>>
   recentlyDisconnected: Map<string, { metadata: AppConnectionMetadata; disconnectedAt: number }>
   /** temp handshake id → validated instanceId */
   handshakeRouting: Map<string, string>
@@ -129,6 +139,7 @@ export function cleanupStaleDisconnects(context: AppConnectionContext): void {
  */
 export function disconnectApp(context: AppConnectionContext, instanceId: string): void {
   cancelPendingDisconnect(context, instanceId)
+  cancelPendingHandshakeTimeout(context, instanceId)
 
   const appTransport = context.connectionRegistry.messagePortTransports.get(instanceId)
   if (appTransport) {
@@ -151,6 +162,8 @@ export function updateConnectionMetadata(
   actualInstanceId: string,
   appId: string,
 ): void {
+  cancelPendingHandshakeTimeout(context, tempInstanceId)
+
   const metadata = context.connectionRegistry.connections.get(tempInstanceId)
   if (!metadata) {
     context.logger.warn(
